@@ -1,5 +1,5 @@
 # SHPY — AI handoff
-Updated: 2026-11-30 | Active task: P0 runtime graph and desktop input repair (PR #48)
+Updated: 2026-11-30 | Active task: final extraction phase and repository handoff (PR #49)
 
 ## Mandatory reading order
 
@@ -16,42 +16,45 @@ Before any code or content task:
 
 Do not start a new project. Do not silently change canon. Do not generate or edit images without the user's explicit request in the current turn.
 
-## Current audit and P0 repair status — 2026-11-30
+## Current repository and implementation status — 2026-11-30
 
-- Current `main` baseline audited: `719b8c88419b5373ad7bc91321fe1c7ee1509fe5`.
-- Full external evidence package: `SHPY_AUDIT_2026-11-26/` and merged findings: `SHPY_AUDIT_2026-11-30/FINAL_AUDIT.md`, `FINAL_WORK_PLAN.md` in the audit PR #47.
-- Active code branch: `fix/p0-runtime-import-cycle-2026-11-30`.
-- Code PR: https://github.com/nickkessart-blip/Shpy/pull/48
-- Runtime import graph commit: `dce04f1c11fe196660ce3dcb515271d6d7f1aa17`.
-- Desktop input repair commit: `84120e6a759733cfcee3395cad02ab7bcd58c346`.
-- Root cause: `GameConfig.ts` registers Phaser scenes while scene modules imported logical dimensions/touch detection back from `GameConfig.ts`. `MissionScene.ts` reads `GAME_WIDTH` at module evaluation time, exposing an ESM temporal-dead-zone risk.
-- Fix: dimensions now live in `src/app/GameDimensions.ts`; touch capability detection lives in `src/app/DeviceCapabilities.ts`; every scene imports these leaf modules directly. `GameConfig.ts` re-exports them for compatibility.
-- Added `scripts/verify-scene-import-boundary.mjs`, wired into CI and Pages verification, to prevent scenes importing the scene-registration module.
-- Latest code commit: `7694dcde6f2d352177895fb204ed8711b69f0148`.
-- GitHub Actions push run `46501430902` and PR run `46501444346` both passed: asset checks, scene import-boundary check, typecheck, unit tests, ESLint, production build and browser E2E smoke.
-- CI installs pinned Playwright 1.65.1 and Chromium ephemerally (no runtime dependency or lockfile change), starts Vite, and drives the real Phaser scenes through the DOM/canvas.
-- Browser smoke profiles:
-  - Desktop 1280×720: Start → HQ → Operations → Mission; one mouse click produces exactly one shot.
-  - Hybrid 1280×720 with touch capability: mobile DOM controls are present while mouse input remains live; one mouse click produces exactly one shot.
-  - Android-like landscape 915×412 with touch: scene navigation uses touch; tapping the DOM fire button produces exactly one shot.
-- All three reached active `Mission` with `shots=1`; page errors, console errors and same-origin resource/network failures were zero. Full logs and six start/mission screenshots are in Actions artifact `shpy-browser-smoke` (artifact ID `15418091971`).
-- Screenshot review confirms the 915×412 viewport still renders a 732×412 16:9 canvas with roughly 91px unused on each side. Do not change Scale.FIT casually; camera, HUD, DOM controls and aim coordinates need a coordinated responsive-layout change.
-- Desktop input changes remove the viewport-size device heuristic, route native mouse events independently from touch, ignore non-primary mouse buttons and interactive UI hit targets, suppress canvas context menus during missions, and restore canvas cursor/listeners on shutdown.
-- Still unverified: mission reload/pause/resume and full mission completion, extraction, transaction/reward semantics, aim accuracy/reticle movement under camera bounds, physical Android multi-touch/orientation/safe-area/audio/haptics and device performance. Browser E2E uses headless Chromium emulation, not a physical phone.
-- Next: implement an explicit extraction/end-of-operation phase and define transactional reward semantics. Then extend mission E2E to reload, pause/resume and full completion. Do not add optional content until complete-operation gates pass.
+### Branch and PR topology
+- Repository default branch: `main`; audited baseline: `719b8c88419b5373ad7bc91321fe1c7ee1509fe5`.
+- PR #47 (audit evidence import): https://github.com/nickkessart-blip/Shpy/pull/47 — independent report and production plan, retitled from the default upload name. Documentation/evidence only.
+- PR #48 (P0 runtime/input): https://github.com/nickkessart-blip/Shpy/pull/48 — `fix/p0-runtime-import-cycle-2026-11-30`, based on `main`, head `dbcf27f6985081df24ada6fbd3dac94123c62803`.
+- PR #49 (P0 extraction + P1 ammo): https://github.com/nickkessart-blip/Shpy/pull/49 — `fix/p1-combat-ammo-consistency-2026-11-30`, stacked on PR #48. Code head `0ba045143c443485a17ec7ed218a2312544867f5`.
+- Integration order: #47 (audit evidence), #48 (runtime/input), #49 (extraction/ammo). Never merge a child before its parent.
+- No PR has been merged by this work session; `main` and the live Pages build have not been changed.
 
-## Current P1 combat/ammo repair — 2026-11-30
+### P0 runtime and desktop input — PR #48
+- Broke the Phaser scene-registration ESM cycle: shared dimensions and touch capability detection live in independent leaf modules; scenes no longer import `GameConfig.ts`. CI enforces the import boundary.
+- Removed viewport-size-based mobile-mode detection. Native mouse remains usable on touch-capable/hybrid devices; non-primary clicks and interactive Phaser UI hits do not fire; mission canvas context menu/cursor state is cleaned up on shutdown.
+- Added Vite + Playwright/Chromium browser smoke. Desktop 1280×720, hybrid touch+mouse 1280×720 and Android-like touch 915×412 all navigate Start → HQ → Operations → Mission and produce exactly one shot.
+- PR #48 push run `46501955663` and PR run `46501966823` passed. Earlier runs `46501430902`/`46501444346` also passed on the preceding code head.
+- Browser emulation is not physical Android QA. The 915×412 profile still uses a 732×412 16:9 canvas with roughly 91px side gutters.
 
-- Dependent code PR: https://github.com/nickkessart-blip/Shpy/pull/49
-- Branch: `fix/p1-combat-ammo-consistency-2026-11-30`.
-- Latest code commit: `687e4a917cf18555cf4c8e321e0f5a54bf3dfb85`.
-- Special-target shot checks now run before magazine decrement, shot statistics, tutorial advancement, cooldown, recoil, muzzle flash, sound or haptic feedback. A roulette target blocked by cover is rejected without spending a round.
-- Extracted the preflight decision to `src/game/systems/combat/shotPreflight.ts`; tests cover empty magazine, blocked special target, clear special target and ordinary shots.
-- Added `applyReserveAmmoSupply`: reserve grants clamp to the selected weapon's own `reserveAmmo` capacity. Tests cover full/partial/zero grants, per-weapon caps and invalid inputs.
-- Intermission toast now reports actual grant per selected weapon (pistol/SMG/shotgun/rifle), or that reserve is full, instead of always claiming `+48`.
-- GitHub Actions push run `46502706116` and PR run `46502718405` passed: asset checks, import-boundary check, typecheck, unit tests, ESLint, production build and three-profile mission browser smoke.
-- No weapon damage numbers, save schema, reward policy or narrative canon changed.
-- Still unverified: blocked roulette interaction end-to-end in browser, ammo grant during a full multi-sector mission, physical Android QA and full extraction/results flow.
+### P0 final extraction + P1 ammunition integrity — PR #49
+- The final combat sector no longer jumps directly to Results. It enters a dedicated six-second extraction corridor: the player-agent visibly crosses to the marked exit, then success/results are committed.
+- Extraction state is isolated in `src/game/systems/missions/extractionFlow.ts`; deterministic tests cover active progress, exact completion, delta clamping, idle state, completed-state stability and invalid deltas.
+- This is a cinematic route-exit phase, not yet an interactive holdout/escort objective. No extra combat wave was invented. Pause/settings are intentionally unavailable during the brief exit sequence.
+- Special-target shot checks run before magazine decrement, shot statistics, tutorial advancement, cooldown, recoil, muzzle flash, sound or haptic feedback. A roulette target blocked by cover does not consume ammunition.
+- Intermission reserve grants clamp to each selected weapon's own `reserveAmmo` capacity. The toast reports the actual rounds added per weapon instead of a misleading shared `+48`.
+- Ammo-only head `c5804a25bfa42b478f19a29af89be6c493a94802` passed push run `46503093254` and PR run `46503104329`.
+- Extraction code head `0ba045143c443485a17ec7ed218a2312544867f5` passed full push CI run `46505425336`: atlas checks, import-boundary check, typecheck, unit tests, ESLint, production build and three-profile Chromium smoke. Matching PR run `46505437872` must also pass before declaring the PR fully green.
+
+### Remaining production blockers
+1. Add a full browser scenario from mission launch through last wave, extraction and Results; current browser smoke stops after the first shot.
+2. Define and test run-reward transaction semantics for success, failure and abandon. Existing kill/wave rewards are persisted immediately; do not silently invent a failure rollback policy.
+3. Add end-to-end blocked-roulette verification and a multi-sector ammo-supply test with multiple equipped weapons.
+4. Fix wide-mobile letterboxing without breaking HUD, camera, aim and hitboxes.
+5. Complete physical Android QA (multi-touch, orientation, safe areas, audio, haptics and performance).
+6. After E2E coverage exists, decompose `MissionScene.ts` gradually; do not rewrite the 135 KB scene wholesale.
+7. Only then scale the Casino/East Express campaign and autonomous main-operation simulation.
+
+### Evidence and audit references
+- Consolidated audit and 23-slice production plan: PR #47, files `SHPY_AUDIT_2026-11-30/FINAL_AUDIT.md` and `FINAL_WORK_PLAN.md`.
+- The audit distinguishes independently verified findings from external measurements and items not rerun in that audit.
+- Keep CI, browser emulation, desktop visual review and physical-device QA as separate evidence categories.
 
 ## Latest completed visual slice — enemy archetype silhouette pass (2026-11-26)
 

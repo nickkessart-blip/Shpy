@@ -32,7 +32,7 @@ Older roadmap sections and numeric SHPY prototype phase labels are historical im
 - [x] Start, HQ, Operations, Loadout, Computer, Settings, Mission and Results scenes.
 - [x] Casino operation slice and East Express passenger-carriage slice.
 - [x] Four weapon definitions, six personal upgrade tracks, grenades and medkit.
-- [x] Account progression, Dollars and local save migration through schema v6.
+- [x] Account progression, Dollars and local save migration through schema v7.
 - [x] Operative roster with timed assignments and component rewards.
 - [x] Basic enemy archetypes, state machine, wave flow, cover states and attack telegraphs.
 - [~] Mobile world-space aim stick is now the default; camera follows the reticle through authored mission bounds. Hybrid tap-and-drag uses the same world-space camera-follow contract. Physical Android validation remains open.
@@ -46,7 +46,8 @@ Older roadmap sections and numeric SHPY prototype phase labels are historical im
 - [x] Add headless Vite + Chromium end-to-end smoke in CI: desktop 1280×720 completes Start → HQ → Operations → Mission and fires once with mouse; hybrid touch-capable desktop keeps mouse fire while the mobile DOM controls are present; Android-like 915×412 navigates by touch and fires through the DOM button. All three profiles reach active Mission with exactly one shot and no page/console/resource errors (push run `46501430902`, PR run `46501444346`).
 - [ ] Fix wide mobile letterboxing: 915×412 currently renders the 16:9 game canvas at 732×412, leaving about 91px unused on each side. Any change must preserve HUD, aim, camera and hitbox coordinates.
 - [ ] Extend browser E2E to reload, pause/resume and full operation completion. The current smoke stops after the first shot.
-- [ ] Add an explicit mission extraction phase and define transactional/partial-failure rewards; avoid rewarding repeatable early-wave/death farming more than successful operation progress.
+- [~] Add a final extraction phase after the last combat sector: a six-second authored corridor exit precedes Results; state logic has deterministic unit tests. This is a cinematic route exit, not an interactive holdout/escort mechanic. PR #49; full browser completion E2E still pending.
+- [ ] Define transactional/partial-failure reward semantics and anti-farm rules; current kill/wave rewards are persisted immediately and must not be changed without a tested policy.
 - [ ] Complete physical Android QA. Browser/CI results use emulation, not a real device.
 
 ## P1 ammunition integrity follow-up — 2026-11-30
@@ -56,7 +57,8 @@ Older roadmap sections and numeric SHPY prototype phase labels are historical im
 - [x] CI push run `46502706116` and PR run `46502718405` passed, including typecheck, unit tests, lint, build and the three-profile mission browser smoke.
 - [ ] Add a browser interaction test for a blocked roulette target and verify ammo/shot count do not change.
 - [ ] Test reserve grants across a real multi-sector run with two or three equipped weapons.
-- [ ] Complete physical Android QA and proceed with the extraction/reward-flow slice.
+- [ ] Add a full browser E2E from last wave through extraction, Results and save; current smoke still stops after one shot.
+- [ ] Complete physical Android QA and test reserve supply across a multi-sector run with multiple equipped weapons.
 
 ## Production order
 
