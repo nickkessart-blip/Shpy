@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../app/GameDimensions';
 import { hasTouchInput } from '../../app/DeviceCapabilities';
+import { isMousePointerEvent } from '../systems/input/pointerInput';
 import { saveService } from '../../persistence/SaveService';
 import { BALANCE } from '../data/balance';
 import { getWeapon, getWeaponStats, LOADOUT_UNLOCKS, type WeaponId } from '../data/arsenal';
@@ -264,8 +265,7 @@ export class MissionScene extends Phaser.Scene {
     this.backgroundArt = undefined;
     this.transitionOverlay = undefined;
     this.transitionWalkTweens = [];
-    this.isMobileControls = hasTouchInput()
-      || (typeof window !== 'undefined' && Math.min(window.innerWidth, window.innerHeight) <= 800);
+    this.isMobileControls = hasTouchInput();
     this.mobileFireHeld = false;
     this.desktopFireHeld = false;
     this.mobileFirePointerId = null;
@@ -333,8 +333,13 @@ export class MissionScene extends Phaser.Scene {
     }).setOrigin(0.5).setDepth(30).setScrollFactor(0);
     this.reloadHint.setVisible(!this.isMobileControls);
 
-    this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => {
-      if (this.isMobileControls && pointer.id === this.mobileLookPointerId) {
+    this.input.on('pointermove', (
+      pointer: Phaser.Input.Pointer,
+      currentlyOver: Phaser.GameObjects.GameObject[] = [],
+    ) => {
+      const mousePointer = isMousePointerEvent(pointer.event);
+      if (mousePointer && currentlyOver.length > 0) return;
+      if (this.isMobileControls && !mousePointer && pointer.id === this.mobileLookPointerId) {
         const previous = this.mobileLookLastPointer;
         if (previous) {
           this.aim = moveAimByPointerDelta(
@@ -354,11 +359,26 @@ export class MissionScene extends Phaser.Scene {
         this.mobileLookLastPointer = { x: pointer.x, y: pointer.y };
         return;
       }
-      if (!this.isMobileControls) this.aim = { x: pointer.x, y: pointer.y };
+      if (!this.isMobileControls || mousePointer) {
+        const worldPoint = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
+        this.aim = { x: worldPoint.x, y: worldPoint.y };
+      }
     });
-    this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+    this.input.on('pointerdown', (
+      pointer: Phaser.Input.Pointer,
+      currentlyOver: Phaser.GameObjects.GameObject[] = [],
+    ) => {
+      if (this.phase !== 'active' || currentlyOver.length > 0) return;
+      if (isMousePointerEvent(pointer.event)) {
+        if (pointer.button !== 0) return;
+        const worldPoint = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
+        this.aim = { x: worldPoint.x, y: worldPoint.y };
+        this.desktopFireHeld = true;
+        this.shoot();
+        return;
+      }
       if (this.isMobileControls) {
-        if (this.phase !== 'active' || this.isMobileControlPoint(pointer.x, pointer.y)
+        if (this.isMobileControlPoint(pointer.x, pointer.y)
           || this.currentSettings.mobileControlMode === 'stick') return;
         if (this.mobileLookPointerId === null) {
           this.mobileLookPointerId = pointer.id;
@@ -368,9 +388,9 @@ export class MissionScene extends Phaser.Scene {
         }
         return;
       }
-      if (this.phase !== 'active' || this.isMobileControlPoint(pointer.x, pointer.y)) return;
-      this.aim = { x: pointer.x, y: pointer.y };
-      this.desktopFireHeld = true;
+      if (this.isMobileControlPoint(pointer.x, pointer.y)) return;
+      const worldPoint = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
+      this.aim = { x: worldPoint.x, y: worldPoint.y };
       this.shoot();
     });
     const releaseAimPointer = (pointer: Phaser.Input.Pointer): void => {
@@ -378,15 +398,22 @@ export class MissionScene extends Phaser.Scene {
         this.mobileLookPointerId = null;
         this.mobileLookLastPointer = null;
       }
-      if (!this.isMobileControls) this.desktopFireHeld = false;
+      if (isMousePointerEvent(pointer.event)) this.desktopFireHeld = false;
     };
     this.input.on('pointerup', releaseAimPointer);
     this.input.on('pointerupoutside', releaseAimPointer);
+    const missionCanvas = this.game.canvas;
+    const previousCanvasCursor = missionCanvas.style.cursor;
+    const suppressContextMenu = (event: MouseEvent): void => event.preventDefault();
+    missionCanvas.style.cursor = 'none';
+    missionCanvas.addEventListener('contextmenu', suppressContextMenu);
     this.events.on(Phaser.Scenes.Events.RESUME, this.onMissionResume, this);
     if (this.isMobileControls) this.buildMobileControls();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.events.off(Phaser.Scenes.Events.RESUME, this.onMissionResume, this);
       this.desktopFireHeld = false;
+      missionCanvas.removeEventListener('contextmenu', suppressContextMenu);
+      missionCanvas.style.cursor = previousCanvasCursor;
       this.disposeMobileControls();
     });
     this.input.keyboard?.on('keydown-R', () => this.reload());
