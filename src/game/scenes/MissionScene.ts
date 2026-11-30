@@ -8,12 +8,6 @@ import { saveService } from '../../persistence/SaveService';
 import { BALANCE } from '../data/balance';
 import { getWeapon, getWeaponStats, LOADOUT_UNLOCKS, type WeaponId } from '../data/arsenal';
 
-const WEAPON_AMMO_LABEL: Record<WeaponId, string> = {
-  pistol: 'ПИСТОЛЕТ',
-  smg: 'ПП',
-  shotgun: 'ДРОБОВИК',
-  rifle: 'ВИНТОВКА',
-};
 import { ENEMIES, type EnemyType } from '../data/enemies';
 import { CASINO_MISSION, getMissionDefinition, type CoverDefinition, type MissionSceneDefinition } from '../data/missions';
 import { applyCoverDamage, createCoverDurability, type CoverDurabilityState } from '../systems/combat/coverDurability';
@@ -65,6 +59,13 @@ import {
   isCasinoRouletteTargetAtScreenPoint,
   type CasinoRouletteTargetScreenRect,
 } from '../systems/missions/casinoRouletteTarget';
+
+const WEAPON_AMMO_LABEL: Record<WeaponId, string> = {
+  pistol: 'ПИСТОЛЕТ',
+  smg: 'ПП',
+  shotgun: 'ДРОБОВИК',
+  rifle: 'ВИНТОВКА',
+};
 
 type EnemyState = 'Entering' | 'Exposed' | 'Aiming' | 'Attacking' | 'SeekingCover' | 'Hidden' | 'Peeking' | 'Repositioning' | 'Defeated';
 type TutorialStep = 'fire' | 'reload' | 'telegraph' | 'dodge' | 'cover' | 'finish';
