@@ -22,7 +22,7 @@ Do not start a new project. Do not silently change canon. Do not generate or edi
 - Repository default branch: `main`; audited baseline: `719b8c88419b5373ad7bc91321fe1c7ee1509fe5`.
 - PR #47 (audit evidence import): https://github.com/nickkessart-blip/Shpy/pull/47 — independent report and production plan, retitled from the default upload name. Documentation/evidence only.
 - PR #48 (P0 runtime/input): https://github.com/nickkessart-blip/Shpy/pull/48 — `fix/p0-runtime-import-cycle-2026-11-30`, based on `main`, head `dbcf27f6985081df24ada6fbd3dac94123c62803`.
-- PR #49 (P0 extraction + P1 ammo): https://github.com/nickkessart-blip/Shpy/pull/49 — `fix/p1-combat-ammo-consistency-2026-11-30`, stacked on PR #48. Latest code/test head `8e92c1a8f1af4a73b60245ef75ee25dcb0023e3d`.
+- PR #49 (P0 extraction + P1 ammo): https://github.com/nickkessart-blip/Shpy/pull/49 — `fix/p1-combat-ammo-consistency-2026-11-30`, stacked on PR #48. Latest code/test head `bc0a24e5de9b56b05ceb44c42534ba29fb7c6572`.
 - Integration order: #47 (audit evidence), #48 (runtime/input), #49 (extraction/ammo). Never merge a child before its parent.
 - No PR has been merged by this work session; `main` and the live Pages build have not been changed.
 
@@ -42,7 +42,7 @@ Do not start a new project. Do not silently change canon. Do not generate or edi
 - Ammo-only head `c5804a25bfa42b478f19a29af89be6c493a94802` passed push run `46503093254` and PR run `46503104329`.
 - Extraction code head `0ba045143c443485a17ec7ed218a2312544867f5` passed full push CI run `46505425336` and PR run `46505437872`.
 - Documentation/handoff head `0d763df8c2924375777b82ea63c6644e3e832375` passed push run `46506199152` and PR run `46506207656`.
-- Browser final-wave fixture head `8e92c1a8f1af4a73b60245ef75ee25dcb0023e3d` passed push run `46506947067` and PR run `46506958356`: typecheck, Vitest, ESLint, production build, three-profile first-shot smoke, then desktop final-wave fixture → extraction → Results. The artifact is attached to Actions run `46506947067`.
+- Browser final-wave fixture head `bc0a24e5de9b56b05ceb44c42534ba29fb7c6572` passed push run `46508543399` and PR run `46508556847`: typecheck, Vitest, ESLint, production build, three-profile first-shot smoke, then desktop final-wave fixture → extraction → Results. Extraction now uses a wall-clock deadline because Phaser clamps frame delta. The artifact is attached to Actions run `46508543399`.
 
 ### Remaining production blockers
 1. Browser smoke now adds a deterministic final-wave fixture → extraction → Results check on desktop, after the three device profiles pass their first-shot test. It does not yet play every preceding wave or the inter-sector transition; add that full manual-play integration scenario.

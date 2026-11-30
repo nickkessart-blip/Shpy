@@ -6,7 +6,7 @@
 - Added a Phaser-independent extraction state helper and deterministic unit tests for progress, completion, clamping, idle state and repeated completion.
 - This first slice is cinematic, not an interactive holdout/escort mechanic. No extra combat wave or unapproved gameplay objective was added.
 - Added a deterministic desktop browser fixture that enters the actual final-wave completion path, verifies the extraction phase, waits for the exit sequence and asserts the Results scene. This does not automate every earlier combat wave or the sector transition.
-- Full CI passed on code/test head `8e92c1a8f1af4a73b60245ef75ee25dcb0023e3d`: push run `46506947067` and PR run `46506958356`.
+- Full CI passed on code/test head `bc0a24e5de9b56b05ceb44c42534ba29fb7c6572`: push run `46508543399` and PR run `46508556847`. The extraction timer uses a wall-clock deadline rather than Phaser's clamped frame delta.
 - Full manual-play completion E2E and physical Android validation remain outstanding.
 
 ## 2026-11-30 — P1 combat ammunition consistency
