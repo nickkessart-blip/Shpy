@@ -1,17 +1,18 @@
-# Latest verified update — 2026-12-01 (player-driven combat hit regression)
+# Latest verified update — 2026-12-01 (player-driven enemy defeat regression)
 
-- Latest code/test head: `26eec5f1db42d6408c18d75f39558cf63a3099af` on `fix/p1-combat-ammo-consistency-2026-11-30`; PR #49 remains open and stacked on PR #48. PR #48 must merge first. Neither PR is merged; do not assume these changes are on `main` or GitHub Pages.
-- CI run [46524240024](https://github.com/nickkessart-blip/Shpy/actions/runs/46524240024) passed all required jobs: atlas integrity, scene/config import boundary, TypeScript typecheck, 168 unit tests, ESLint, production build and browser smoke.
-- Added a desktop player-input combat regression to `scripts/smoke-browser.mjs`: it selects a live enemy, aims the actual browser mouse at its canvas position, confirms clear aim feedback, waits for active phase/no reload/weapon cooldown, clicks the real fire input, then asserts shot count and hit count increase and the enemy's HP decreases. It retries up to eight times and reports enemy/shot diagnostics on failure.
-- This is evidence of one real player-driven hit, not a fully player-driven mission clear. The 11-wave Casino route test still uses deterministic fixture input to defeat enemies while exercising production wave scheduling, awards, sector transition, extraction and Results.
-- Reload smoke now allows up to 30 seconds for completion because the CI browser runner can run at very low FPS (a prior diagnostic observed about 7.6 FPS) and Phaser's reload timer is frame-driven. Keep the ammo-transfer assertion; do not hide regressions by removing it.
-- No production gameplay code, balance, reward semantics or save schema changed in this slice. Physical Android QA remains outstanding.
+- Latest code/test head: `db870b372691a53bf10a96976294fb10e7b2cf4d` on `fix/p1-combat-ammo-consistency-2026-11-30`; PR #49 remains open and stacked on PR #48. PR #48 must merge first. Neither PR is merged; do not assume these changes are on `main` or GitHub Pages.
+- CI run [46528956958](https://github.com/nickkessart-blip/Shpy/actions/runs/46528956958) passed: authored enemy/weapon atlas checks, scene/config import boundary, TypeScript typecheck, 168 unit tests, ESLint, production build and the desktop/mobile browser smoke.
+- Expanded the desktop player-input combat regression from a single hit to a real enemy defeat. The test aims with the actual browser mouse at a live enemy, waits for active phase/no reload/cooldown readiness, fires through the real input path and checks shot/hit counters, HP reduction, kill-counter increment and the target's `Defeated` state. It retries up to 18 times and emits enemy/shot diagnostics on failure.
+- No enemy HP or state is manually edited by the test. This is a real browser-input kill, but it is still one controlled enemy encounter, not a fully player-driven wave or mission completion.
+- The separate deterministic route driver still covers all 11 authored Casino waves, inter-sector transition, extraction and Results; enemy defeats in that route test remain fixture-controlled.
+- Reviewed the CI screenshot artifact `shpy-browser-smoke` (run artifact ID `15430659319`). The 915×412 Android-like mission capture confirms controls occupy the wide host gutters, while the 16:9 play canvas remains centered. It also shows the tutorial overlay active; visual polish and physical safe-area behavior still need device review.
+- No production gameplay code, balance, reward semantics or save schema changed in this test-only slice. Physical Android QA remains outstanding.
 
 ## Next implementation order
-1. Extend player-driven combat coverage from a single confirmed hit to a small, reliable sequence: repeated shots, reload under realistic input and at least one enemy defeat, without replacing the deterministic route driver.
-2. Add player-driven wave progression only if it can be made deterministic without bypassing combat; keep fixture-driven route orchestration clearly labelled.
-3. Review the latest browser smoke screenshots and run physical Android QA for multi-touch, orientation, safe areas, audio, haptics and performance.
-4. Decompose `MissionScene.ts` incrementally after the input/combat seams have regression coverage.
+1. Add a deterministic player-driven sequence beyond one kill: repeated shots and an actual player-input wave clear, then assert the normal intermission/wave progression and reward boundary. Do not manipulate enemy HP/state or replace the separate 11-wave fixture-driven route test.
+2. Keep the player-driven combat scenario bounded and diagnose low-FPS/frame-driven timing rather than weakening hit/kill assertions.
+3. Review Android-like and desktop screenshots; perform physical Android QA for multi-touch, orientation, safe areas, audio, haptics and performance.
+4. Decompose `MissionScene.ts` incrementally only after the relevant input/combat seams have regression coverage.
 
 # Latest verified update — 2026-11-30 (reload and pause/resume E2E)
 
