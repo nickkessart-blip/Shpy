@@ -4,6 +4,7 @@ import { hasTouchInput } from '../../app/DeviceCapabilities';
 import { isMousePointerEvent } from '../systems/input/pointerInput';
 import { applyReserveAmmoSupply } from '../systems/weapons/ammoSupply';
 import { resolveShotPreflight } from '../systems/combat/shotPreflight';
+import { advanceExtraction, EXTRACTION_DURATION_MS, type ExtractionState } from '../systems/missions/extractionFlow';
 import { saveService } from '../../persistence/SaveService';
 import { BALANCE } from '../data/balance';
 import { getWeapon, getWeaponStats, LOADOUT_UNLOCKS, type WeaponId } from '../data/arsenal';
@@ -148,7 +149,11 @@ export class MissionScene extends Phaser.Scene {
   private sceneIndex = 0;
   private waveIndex = 0;
   private spawnTimer = 300;
-  private phase: 'active' | 'transition' | 'finished' | 'paused' = 'active';
+  private phase: 'active' | 'transition' | 'extraction' | 'finished' | 'paused' = 'active';
+  private extractionState: ExtractionState = 'idle';
+  private extractionRemainingMs = 0;
+  private extractionActor?: Phaser.GameObjects.Container;
+  private extractionStatus?: Phaser.GameObjects.Text;
   private maxHp: number = BALANCE.player.maxHp[0];
   private hp: number = BALANCE.player.maxHp[0];
   private magazine: number = BALANCE.weapon.magazine[0];
@@ -236,6 +241,10 @@ export class MissionScene extends Phaser.Scene {
     this.waveIndex = 0;
     this.spawnTimer = 300;
     this.phase = 'active';
+    this.extractionState = 'idle';
+    this.extractionRemainingMs = 0;
+    this.extractionActor = undefined;
+    this.extractionStatus = undefined;
     this.maxHp = BALANCE.player.maxHp[initialSave.upgrades.health];
     this.hp = this.maxHp;
     this.selectedWeapons = initialSave.loadout.weapons.length > 0 ? [...initialSave.loadout.weapons] : ['pistol'];
@@ -615,6 +624,24 @@ export class MissionScene extends Phaser.Scene {
       return;
     }
 
+    if (this.phase === 'extraction') {
+      const extraction = advanceExtraction(this.extractionState, this.extractionRemainingMs, inputDelta);
+      this.extractionState = extraction.state;
+      this.extractionRemainingMs = extraction.remainingMs;
+      const progress = 1 - this.extractionRemainingMs / EXTRACTION_DURATION_MS;
+      if (this.extractionActor) {
+        this.extractionActor.x = Phaser.Math.Linear(-90, GAME_WIDTH + 100, Phaser.Math.Clamp(progress, 0, 1));
+      }
+      this.extractionStatus?.setText(
+        this.extractionState === 'complete'
+          ? 'ЭВАКУАЦИЯ ЗАВЕРШЕНА'
+          : 'ПОДХОД К ТОЧКЕ ЭВАКУАЦИИ • ' + Math.ceil(this.extractionRemainingMs / 1000),
+      );
+      this.drawFrame();
+      if (this.extractionState === 'complete') this.finishMission(true);
+      return;
+    }
+
     if (this.reloading > 0) {
       this.reloading -= inputDelta;
       if (this.reloading <= 0) this.finishReload();
@@ -853,8 +880,72 @@ export class MissionScene extends Phaser.Scene {
     } else if (this.sceneIndex + 1 < this.missionScenes.length) {
       this.beginLocationTransition();
     } else {
-      this.finishMission(true);
+      this.beginExtraction();
     }
+  }
+
+  private beginExtraction(): void {
+    if (this.extractionState !== 'idle' || this.resultSent) return;
+    this.extractionState = 'active';
+    this.extractionRemainingMs = EXTRACTION_DURATION_MS;
+    this.phase = 'extraction';
+    this.mobileFireHeld = false;
+    this.desktopFireHeld = false;
+    this.mobileFirePointerId = null;
+    this.mobileLookPointerId = null;
+    this.mobileLookLastPointer = null;
+
+    // Reuse the authored corridor transition as the final route exit, not as another combat wave.
+    const corridor = this.add.graphics();
+    corridor.fillGradientStyle(0x101821, 0x101821, 0x26313b, 0x111820, 1);
+    corridor.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
+    corridor.fillStyle(0x0b1118, 1);
+    corridor.fillRect(0, 0, GAME_WIDTH, 82);
+    corridor.fillStyle(0x1c2732, 1);
+    corridor.fillRect(0, 82, GAME_WIDTH, 350);
+    corridor.fillStyle(0x252e37, 1);
+    corridor.fillRect(0, 432, GAME_WIDTH, 288);
+    corridor.lineStyle(3, 0x526171, 0.45);
+    corridor.lineBetween(0, 82, GAME_WIDTH, 82);
+    corridor.lineBetween(0, 432, GAME_WIDTH, 432);
+    corridor.lineStyle(2, 0x687888, 0.24);
+    corridor.lineBetween(0, 432, 510, 720);
+    corridor.lineBetween(GAME_WIDTH, 432, 770, 720);
+    for (let i = 0; i < 5; i += 1) {
+      const x = 150 + i * 220;
+      corridor.fillStyle(0xc28e50, 0.12);
+      corridor.fillRoundedRect(x, 112, 94, 10, 4);
+      corridor.lineStyle(2, 0x738393, 0.22);
+      corridor.lineBetween(x + 46, 150, x + 46, 410);
+    }
+
+    const exit = this.add.graphics();
+    exit.fillStyle(0x080d13, 1);
+    exit.fillRect(1055, 165, 150, 300);
+    exit.lineStyle(8, 0x8f704d, 0.95);
+    exit.strokeRect(1055, 165, 150, 300);
+    exit.lineStyle(2, 0xe5bd7b, 0.75);
+    exit.lineBetween(1080, 190, 1180, 190);
+    exit.fillStyle(0xe6b66e, 0.9);
+    exit.fillRect(1092, 207, 76, 5);
+
+    this.extractionActor = this.createWalkingActor();
+    const title = this.add.text(GAME_WIDTH / 2, 88, 'ОПЕРАЦИЯ ВЫПОЛНЕНА', {
+      fontSize: '34px', color: '#f2d2a1', fontStyle: 'bold',
+      stroke: '#10161d', strokeThickness: 6, letterSpacing: 3,
+    }).setOrigin(0.5);
+    const subtitle = this.add.text(GAME_WIDTH / 2, 132, 'ЭВАКУАЦИЯ • ВЫХОД В БЕЗОПАСНУЮ ЗОНУ', {
+      fontSize: '18px', color: '#d5dee7', fontStyle: 'bold',
+      stroke: '#10161d', strokeThickness: 4, letterSpacing: 2,
+    }).setOrigin(0.5);
+    this.extractionStatus = this.add.text(GAME_WIDTH / 2, 610,
+      'ПОДХОД К ТОЧКЕ ЭВАКУАЦИИ • ' + Math.ceil(EXTRACTION_DURATION_MS / 1000), {
+        fontSize: '17px', color: '#f0c16d', fontStyle: 'bold',
+        stroke: '#10161d', strokeThickness: 4, letterSpacing: 1,
+      }).setOrigin(0.5);
+    this.transitionOverlay = this.add.container(0, 0, [
+      corridor, exit, this.extractionActor, title, subtitle, this.extractionStatus,
+    ]).setDepth(100);
   }
 
   private clearEnemySprites(): void {
