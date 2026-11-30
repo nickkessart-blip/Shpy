@@ -1,16 +1,17 @@
-# Latest verified update — 2026-12-01 (player-driven enemy defeat regression)
+# Latest verified update — 2026-12-01 (player-driven first-wave clear)
 
-- Latest code/test head: `db870b372691a53bf10a96976294fb10e7b2cf4d` on `fix/p1-combat-ammo-consistency-2026-11-30`; PR #49 remains open and stacked on PR #48. PR #48 must merge first. Neither PR is merged; do not assume these changes are on `main` or GitHub Pages.
-- CI run [46528956958](https://github.com/nickkessart-blip/Shpy/actions/runs/46528956958) passed: authored enemy/weapon atlas checks, scene/config import boundary, TypeScript typecheck, 168 unit tests, ESLint, production build and the desktop/mobile browser smoke.
-- Expanded the desktop player-input combat regression from a single hit to a real enemy defeat. The test aims with the actual browser mouse at a live enemy, waits for active phase/no reload/cooldown readiness, fires through the real input path and checks shot/hit counters, HP reduction, kill-counter increment and the target's `Defeated` state. It retries up to 18 times and emits enemy/shot diagnostics on failure.
-- No enemy HP or state is manually edited by the test. This is a real browser-input kill, but it is still one controlled enemy encounter, not a fully player-driven wave or mission completion.
-- The separate deterministic route driver still covers all 11 authored Casino waves, inter-sector transition, extraction and Results; enemy defeats in that route test remain fixture-controlled.
-- Reviewed the CI screenshot artifact `shpy-browser-smoke` (run artifact ID `15430659319`). The 915×412 Android-like mission capture confirms controls occupy the wide host gutters, while the 16:9 play canvas remains centered. It also shows the tutorial overlay active; visual polish and physical safe-area behavior still need device review.
-- No production gameplay code, balance, reward semantics or save schema changed in this test-only slice. Physical Android QA remains outstanding.
+- Latest code/test head: `3f48cfcddb8f487b9332e631aba12b28f6b114e9` on `fix/p1-combat-ammo-consistency-2026-11-30`; PR #49 remains open and stacked on PR #48. PR #48 must merge first. Neither PR is merged; do not assume these changes are on `main` or GitHub Pages.
+- CI run [46532956639](https://github.com/nickkessart-blip/Shpy/actions/runs/46532956639) passed all checks: atlas integrity, scene/config import boundary, TypeScript typecheck, 168 unit tests, ESLint, production build and desktop/mobile browser smoke.
+- Browser smoke now waits for the authored first wave to actually spawn before taking its baseline. This matters because the Mission scene can enter `active` before the first spawn timer fires.
+- Desktop player-input regression uses real browser mouse aim/fire inputs to defeat both authored enemies in Casino wave 1. No test-side HP or enemy-state mutation is used. It asserts two kills, all first-wave enemies are `Defeated`, wave index advances from 0 to 1, the second wave spawns, and the wave reward boundary grants exactly +60 XP and +$150.
+- The full route driver then starts at wave 2 and retains fixture-controlled defeats for the remaining ten authored waves. It still verifies both Casino scenes, inter-sector transition, extraction and Results. This is not a full player-driven mission clear.
+- The initial failed attempt revealed a test setup race, not a production wave-flow bug: the test captured zero enemies before the first spawn. The corrected test waits for exactly two first-wave enemies and now passes.
+- Physical Android QA remains outstanding. Browser emulation does not prove device safe areas, multi-touch behavior, orientation, audio/haptics or real-device performance.
+- No production gameplay code, balance, reward transaction semantics or save schema changed in this test-only slice.
 
 ## Next implementation order
-1. Add a deterministic player-driven sequence beyond one kill: repeated shots and an actual player-input wave clear, then assert the normal intermission/wave progression and reward boundary. Do not manipulate enemy HP/state or replace the separate 11-wave fixture-driven route test.
-2. Keep the player-driven combat scenario bounded and diagnose low-FPS/frame-driven timing rather than weakening hit/kill assertions.
+1. Add player-driven coverage for reload under combat pressure and/or a later wave with mixed enemy types, without test-side enemy-state edits.
+2. Keep the fixture-driven full-route test separate from player-input combat tests.
 3. Review Android-like and desktop screenshots; perform physical Android QA for multi-touch, orientation, safe areas, audio, haptics and performance.
 4. Decompose `MissionScene.ts` incrementally only after the relevant input/combat seams have regression coverage.
 
