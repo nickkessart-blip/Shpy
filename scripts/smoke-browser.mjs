@@ -293,6 +293,21 @@ try {
               && mission.waveIndex === expectedWave;
           }, { expectedScene: sceneIndex, expectedWave: waveIndex }, { timeout: 12000 });
 
+          if (sceneIndex === 0 && waveIndex === routeShape.wavesPerScene[0] - 1) {
+            const prepared = await page.evaluate(() => {
+              const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
+              if (!mission || !mission.selectedWeapons.includes('pistol')) {
+                throw new Error('Default pistol loadout unavailable for intermission ammo regression.');
+              }
+              const pistolAmmo = mission.weaponAmmo.get('pistol');
+              if (!pistolAmmo) throw new Error('Pistol ammo state missing before sector transition.');
+              pistolAmmo.reserve = 110;
+              if (mission.currentWeaponId === 'pistol') mission.reserve = 110;
+              return { selectedWeapons: [...mission.selectedWeapons], reserveBefore: pistolAmmo.reserve };
+            });
+            if (prepared.reserveBefore !== 110) errors.push('Could not prepare pistol reserve at 110 before transition.');
+          }
+
           const cleared = await page.evaluate(() => {
             const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
             if (!mission || mission.phase !== 'active') throw new Error('Mission left active phase during wave driver.');
@@ -329,6 +344,19 @@ try {
             const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
             return mission?.sceneIndex === expectedScene && mission.phase === 'active';
           }, sceneIndex + 1, { timeout: 12000 });
+          const intermissionAmmo = await page.evaluate(() => {
+            const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
+            const pistolAmmo = mission?.weaponAmmo.get('pistol');
+            return {
+              selected: mission?.selectedWeapons.includes('pistol') ?? false,
+              reserve: pistolAmmo?.reserve ?? -1,
+              currentReserve: mission?.currentWeaponId === 'pistol' ? mission.reserve : null,
+            };
+          });
+          if (!intermissionAmmo.selected || intermissionAmmo.reserve !== 120
+            || intermissionAmmo.currentReserve !== 120) {
+            errors.push('Intermission pistol ammo grant was not clamped to 120: ' + JSON.stringify(intermissionAmmo));
+          }
           completedTransitions += 1;
         }
       }
