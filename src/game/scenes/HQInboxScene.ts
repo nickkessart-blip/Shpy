@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME_HEIGHT, GAME_WIDTH } from '../../app/GameConfig';
+import { GAME_HEIGHT, GAME_WIDTH } from '../../app/GameDimensions';
 import { getAccountLevel } from '../data/progression';
 import { getAgentMission } from '../data/agents';
 import { agentService } from '../systems/agents/AgentService';

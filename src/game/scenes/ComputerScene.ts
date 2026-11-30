@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME_HEIGHT, GAME_WIDTH } from '../../app/GameConfig';
+import { GAME_HEIGHT, GAME_WIDTH } from '../../app/GameDimensions';
 import { AGENT_CANDIDATES, AGENT_MISSIONS, calculateAgentMissionChance, getAgentLevel, getAgentMissionSlots, type AgentMissionId } from '../data/agents';
 import { BALANCE } from '../data/balance';
 import { AGENCY_RESEARCH, type AgencyResearchId } from '../data/agencyResearch';

@@ -35,6 +35,9 @@ jobs:
       - name: Verify first-person weapon atlas integrity
         run: npm run verify:first-person-atlas
 
+      - name: Verify scene/config import boundary
+        run: npm run verify:scene-import-boundary
+
       - run: npm run typecheck
       - run: npm run test
       - run: npm run lint
