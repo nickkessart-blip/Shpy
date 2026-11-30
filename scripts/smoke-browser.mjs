@@ -206,26 +206,82 @@ try {
 
     let extraction = null;
     if (profile.name === 'desktop-1280x720') {
-      // Deterministic final-wave fixture: exercise the real scene transition and
-      // extraction timer without spending minutes automating every combat input.
-      await page.evaluate(() => {
+      // Drive every authored wave through the real wave-flow and sector-transition
+      // methods. Enemy defeat is deterministic test input; wave scheduling, rewards,
+      // transition tweens, extraction and Results remain production code paths.
+      const routeShape = await page.evaluate(() => {
         const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
-        if (!mission) throw new Error('Mission scene unavailable for extraction fixture.');
-        const finalSceneIndex = mission.missionScenes.length - 1;
-        mission.loadMissionScene(finalSceneIndex);
-        mission.waveIndex = mission.sceneDef.waves.length - 1;
-        mission.spawnWave();
-        for (const enemy of mission.enemies) {
-          enemy.state = 'Defeated';
-          enemy.deathElapsedMs = 600;
-        }
-        mission.enemyProjectiles = [];
-        mission.updateWaveFlow(16);
+        if (!mission) throw new Error('Mission scene unavailable for full-route E2E.');
+        return {
+          sceneCount: mission.missionScenes.length,
+          wavesPerScene: mission.missionScenes.map((scene) => scene.waves.length),
+        };
       });
+      const completedWaves = [];
+      let completedTransitions = 0;
+
+      for (let sceneIndex = 0; sceneIndex < routeShape.sceneCount; sceneIndex += 1) {
+        await page.waitForFunction((expectedScene) => {
+          const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
+          return mission?.sceneIndex === expectedScene && mission.phase === 'active';
+        }, sceneIndex, { timeout: 15000 });
+
+        for (let waveIndex = 0; waveIndex < routeShape.wavesPerScene[sceneIndex]; waveIndex += 1) {
+          await page.waitForFunction(({ expectedScene, expectedWave }) => {
+            const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
+            return mission?.sceneIndex === expectedScene
+              && mission.phase === 'active'
+              && mission.waveIndex === expectedWave
+              && (mission.enemies.length > 0 || mission.spawnTimer <= 0);
+          }, { expectedScene: sceneIndex, expectedWave: waveIndex }, { timeout: 12000 });
+
+          const cleared = await page.evaluate(() => {
+            const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
+            if (!mission || mission.phase !== 'active') throw new Error('Mission left active phase during wave driver.');
+            if (mission.enemies.length === 0) {
+              mission.spawnTimer = 0;
+              mission.updateWaveFlow(16);
+            }
+            if (mission.enemies.length === 0) throw new Error('Expected authored wave did not spawn.');
+            const count = mission.enemies.length;
+            for (const enemy of mission.enemies) {
+              enemy.hp = 0;
+              enemy.state = 'Defeated';
+              enemy.deathElapsedMs = 520;
+            }
+            mission.enemyProjectiles = [];
+            mission.updateWaveFlow(16);
+            return { sceneIndex: mission.sceneIndex, waveIndex: mission.waveIndex, enemies: count, phase: mission.phase };
+          });
+          completedWaves.push({ sceneIndex, waveIndex, enemies: cleared.enemies });
+
+          await page.waitForFunction(({ expectedScene, expectedNextWave, isLastWave }) => {
+            const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
+            return Boolean(mission) && (
+              mission.sceneIndex !== expectedScene
+              || mission.waveIndex >= expectedNextWave
+              || (isLastWave && (mission.phase === 'transition' || mission.phase === 'extraction'))
+            );
+          }, {
+            expectedScene: sceneIndex,
+            expectedNextWave: waveIndex + 1,
+            isLastWave: waveIndex === routeShape.wavesPerScene[sceneIndex] - 1,
+          }, { timeout: 5000 });
+        }
+
+        if (sceneIndex + 1 < routeShape.sceneCount) {
+          await page.waitForFunction((expectedScene) => {
+            const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
+            return mission?.sceneIndex === expectedScene && mission.phase === 'active';
+          }, sceneIndex + 1, { timeout: 12000 });
+          completedTransitions += 1;
+        }
+      }
+
       await page.waitForFunction(() => {
         const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
         return mission?.phase === 'extraction' && mission.extractionState === 'active';
-      }, null, { timeout: 5000 });
+      }, null, { timeout: 8000 });
       await page.screenshot({ path: join(outputDir, profile.name + '-extraction.png'), fullPage: true });
       try {
         await page.waitForFunction(() => {
@@ -241,13 +297,15 @@ try {
           const mission = game?.scene.getScene('Mission');
           return {
             phase: mission?.phase ?? 'missing',
+            sceneIndex: mission?.sceneIndex ?? -1,
+            waveIndex: mission?.waveIndex ?? -1,
             extractionState: mission?.extractionState ?? 'missing',
             remainingMs: mission?.extractionRemainingMs ?? -1,
             resultSent: mission?.resultSent ?? false,
             runningScenes: game ? game.scene.getScenes(true).map((scene) => scene.sys.settings.key) : [],
           };
         });
-        throw new Error(String(error) + '\\nExtraction diagnostics: ' + JSON.stringify(diagnostic), { cause: error });
+        throw new Error(String(error) + '\\nFull-route diagnostics: ' + JSON.stringify(diagnostic), { cause: error });
       }
       extraction = await page.evaluate(() => {
         const game = window.__SHPY_GAME__;
@@ -256,12 +314,21 @@ try {
           phase: mission?.phase ?? 'unknown',
           state: mission?.extractionState ?? 'unknown',
           resultSent: mission?.resultSent ?? false,
+          resultSuccess: mission?.resultSent ? Boolean(mission.runSession?.result?.success) : null,
           runningScenes: game ? game.scene.getScenes(true).map((scene) => scene.sys.settings.key) : [],
         };
       });
       if (extraction.state !== 'complete' || !extraction.resultSent || !extraction.runningScenes.includes('Results')) {
-        errors.push('Final extraction did not reach Results exactly as expected: ' + JSON.stringify(extraction));
+        errors.push('Full route did not reach Results exactly as expected: ' + JSON.stringify(extraction));
       }
+      if (completedWaves.length !== routeShape.wavesPerScene.reduce((sum, count) => sum + count, 0)) {
+        errors.push('Full route did not visit every authored wave: ' + completedWaves.length);
+      }
+      if (completedTransitions !== routeShape.sceneCount - 1) {
+        errors.push('Expected every inter-sector transition; observed ' + completedTransitions + '.');
+      }
+      extraction.completedWaves = completedWaves;
+      extraction.completedTransitions = completedTransitions;
       await page.screenshot({ path: join(outputDir, profile.name + '-results.png'), fullPage: true });
     }
 
