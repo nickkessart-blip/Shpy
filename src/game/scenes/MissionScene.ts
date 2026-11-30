@@ -559,6 +559,7 @@ export class MissionScene extends Phaser.Scene {
     if (this.phase === 'paused' || this.phase === 'finished') return;
     const dt = Math.min(delta, 50);
     const inputDelta = Math.min(Math.max(0, delta), 120);
+    const elapsedDelta = Math.max(0, Number.isFinite(delta) ? delta : 0);
     if (this.phase === 'active') {
       this.railTimeline.advance(dt);
       this.updateCasinoLighting(dt);
@@ -625,7 +626,9 @@ export class MissionScene extends Phaser.Scene {
     }
 
     if (this.phase === 'extraction') {
-      const extraction = advanceExtraction(this.extractionState, this.extractionRemainingMs, inputDelta);
+      // Extraction is a presentation timer, not a physics step: use elapsed frame time
+      // rather than the gameplay input clamp so low-FPS devices do not stretch the exit.
+      const extraction = advanceExtraction(this.extractionState, this.extractionRemainingMs, elapsedDelta);
       this.extractionState = extraction.state;
       this.extractionRemainingMs = extraction.remainingMs;
       const progress = 1 - this.extractionRemainingMs / EXTRACTION_DURATION_MS;
