@@ -314,7 +314,6 @@ try {
           phase: mission?.phase ?? 'unknown',
           state: mission?.extractionState ?? 'unknown',
           resultSent: mission?.resultSent ?? false,
-          resultSuccess: mission?.resultSent ? Boolean(mission.runSession?.result?.success) : null,
           runningScenes: game ? game.scene.getScenes(true).map((scene) => scene.sys.settings.key) : [],
         };
       });
