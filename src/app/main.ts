@@ -26,6 +26,9 @@ try {
     statusElement.textContent = 'JAVASCRIPT ЗАГРУЖЕН • ЗАПУСК PHASER…';
   }
   game = new Phaser.Game(gameConfig);
+  if (import.meta.env.DEV) {
+    (window as Window & { __SHPY_GAME__?: Phaser.Game }).__SHPY_GAME__ = game;
+  }
   game.events.once(Phaser.Core.Events.READY, () => {
     if (statusElement) statusElement.textContent = 'PHASER ЗАПУЩЕН • ЗАГРУЗКА РЕСУРСОВ…';
   });

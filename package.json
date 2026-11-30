@@ -14,7 +14,8 @@
     "format": "prettier --write .",
     "verify:enemy-atlas": "node scripts/verify-enemy-atlas.mjs",
     "verify:first-person-atlas": "node scripts/verify-first-person-atlas.mjs",
-    "verify:scene-import-boundary": "node scripts/verify-scene-import-boundary.mjs"
+    "verify:scene-import-boundary": "node scripts/verify-scene-import-boundary.mjs",
+    "smoke:browser": "node scripts/smoke-browser.mjs"
   },
   "dependencies": {
     "phaser": "4.2.1"
