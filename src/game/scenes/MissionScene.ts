@@ -1948,15 +1948,14 @@ export class MissionScene extends Phaser.Scene {
     const host = canvas.parentElement;
     if (!overlay || !host) return;
     const hostRect = host.getBoundingClientRect();
-    const canvasRect = canvas.getBoundingClientRect();
-    // Keep touch targets physically usable on compact landscape phones.
-    // The old GAME_WIDTH/GAME_HEIGHT ratio shrank a 96px fire button to ~48px
-    // on a 640px-wide phone, despite the control overlay being correctly aligned.
-    const controlScale = getMobileControlScale(canvasRect.width, canvasRect.height);
-    overlay.style.left = Math.round(canvasRect.left - hostRect.left) + 'px';
-    overlay.style.top = Math.round(canvasRect.top - hostRect.top) + 'px';
-    overlay.style.width = Math.round(canvasRect.width / controlScale) + 'px';
-    overlay.style.height = Math.round(canvasRect.height / controlScale) + 'px';
+    // The game canvas can be narrower than the phone in landscape (Scale.FIT
+    // preserves 16:9). Keep the gameplay viewport unchanged, but let the DOM
+    // controls use the full safe-area host so the side gutters remain usable.
+    const controlScale = getMobileControlScale(hostRect.width, hostRect.height);
+    overlay.style.left = '0px';
+    overlay.style.top = '0px';
+    overlay.style.width = Math.round(hostRect.width / controlScale) + 'px';
+    overlay.style.height = Math.round(hostRect.height / controlScale) + 'px';
     overlay.style.transform = 'scale(' + controlScale + ')';
     overlay.style.transformOrigin = 'top left';
     overlay.style.right = 'auto';
