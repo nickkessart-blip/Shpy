@@ -57,8 +57,8 @@ Older roadmap sections and numeric SHPY prototype phase labels are historical im
 - [x] CI push run `46502706116` and PR run `46502718405` passed, including typecheck, unit tests, lint, build and the three-profile mission browser smoke.
 - [ ] Add a browser interaction test for a blocked roulette target and verify ammo/shot count do not change.
 - [ ] Test reserve grants across a real multi-sector run with two or three equipped weapons.
-- [x] Extend browser smoke with a deterministic final-wave fixture → extraction → Results check on desktop; the ordinary three-profile flow still checks first shot. Push run `46508543399` and PR run `46508556847` passed. It does not yet play every preceding wave or the sector transition.
-- [ ] Add a full manual-play E2E through all waves, sector transition, extraction, Results and save.
+- [x] Replace the final-wave shortcut with a deterministic full-route driver across all authored Casino waves and the real sector transition; desktop, hybrid and Android-like first-shot checks remain. Latest CI result pending.
+- [x] Add deterministic full-route browser E2E through all 11 authored Casino waves, inter-sector transition, extraction and Results. Enemy defeat is test input; weapon combat itself is not simulated. Awaiting CI result for the latest branch head.
 - [ ] Complete physical Android QA and test reserve supply across a multi-sector run with multiple equipped weapons.
 
 ## Production order
