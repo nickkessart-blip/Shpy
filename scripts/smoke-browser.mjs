@@ -295,15 +295,59 @@ try {
       });
     }
 
-    // Player-driven combat regression: use actual mouse aim/fire input to defeat
-    // a live first-wave enemy. No enemy HP/state is edited by the test.
+    // Player-driven first-wave clear regression: real mouse aim/fire inputs must
+    // defeat every authored first-wave enemy and let production wave flow award
+    // the wave reward and spawn wave two. No enemy HP/state is edited by the test.
+    let playerWaveClear = null;
     if (profile.name === 'desktop-1280x720') {
+      const waveStart = await page.evaluate(() => {
+        const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
+        if (!mission || mission.phase !== 'active' || mission.sceneIndex !== 0 || mission.waveIndex !== 0) {
+          throw new Error('Expected the first Casino wave to be active before player-driven clear.');
+        }
+        return {
+          sceneIndex: mission.sceneIndex,
+          waveIndex: mission.waveIndex,
+          initialKills: mission.kills,
+          initialEnemyCount: mission.enemies.length,
+          initialXp: mission.accountXpEarned,
+          initialDollars: mission.dollarsEarned,
+        };
+      });
+      if (waveStart.initialEnemyCount !== 2) {
+        errors.push('Expected two authored enemies in Casino wave 1: ' + JSON.stringify(waveStart));
+      }
+
       let playerHitConfirmed = false;
-      let playerKillConfirmed = false;
-      for (let attempt = 0; attempt < 18 && !playerKillConfirmed; attempt += 1) {
+      for (let attempt = 0; attempt < 36; attempt += 1) {
+        const state = await page.evaluate(() => {
+          const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
+          return {
+            phase: mission?.phase ?? 'missing',
+            sceneIndex: mission?.sceneIndex ?? -1,
+            waveIndex: mission?.waveIndex ?? -1,
+            kills: mission?.kills ?? -1,
+            living: mission?.enemies.filter((enemy) => enemy.state !== 'Defeated').length ?? -1,
+            magazine: mission?.magazine ?? -1,
+            reserve: mission?.reserve ?? -1,
+          };
+        });
+        if (state.sceneIndex !== 0 || state.waveIndex !== 0 || state.living === 0) break;
+        if (state.phase !== 'active') {
+          await page.waitForFunction(() => window.__SHPY_GAME__?.scene.getScene('Mission')?.phase === 'active',
+            null, { timeout: 15000 });
+        }
+        if (state.magazine <= 0 && state.reserve > 0) {
+          await page.keyboard.press('r');
+          await page.waitForFunction(() => {
+            const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
+            return mission?.reloading === 0 && mission?.magazine > 0;
+          }, null, { timeout: 30000 });
+        }
+
         const targetHandle = await page.waitForFunction(() => {
           const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
-          if (!mission || mission.phase !== 'active') return null;
+          if (!mission || mission.phase !== 'active' || mission.sceneIndex !== 0 || mission.waveIndex !== 0) return null;
           const candidate = mission.enemies
             .filter((enemy) => enemy.state !== 'Defeated'
               && enemy.state !== 'Entering' && enemy.state !== 'Hidden')
@@ -315,7 +359,6 @@ try {
           return {
             x: rect.left + (candidate.x / 1280) * rect.width,
             y: rect.top + ((candidate.y - 5) / 720) * rect.height,
-            hp: candidate.hp,
             uid: candidate.uid,
           };
         }, null, { timeout: 15000 });
@@ -337,53 +380,69 @@ try {
         const beforeShot = await page.evaluate((uid) => {
           const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
           const enemy = mission?.enemies.find((entry) => entry.uid === uid);
-          return {
-            hits: mission?.hits ?? -1,
-            hp: enemy?.hp ?? 0,
-            shots: mission?.shots ?? -1,
-            kills: mission?.kills ?? 0,
-          };
+          return { hits: mission?.hits ?? -1, hp: enemy?.hp ?? 0, shots: mission?.shots ?? -1 };
         }, target.uid);
         await page.mouse.click(target.x, target.y);
         await page.waitForFunction(({ previousShots }) => {
           const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
           return (mission?.shots ?? 0) > previousShots || mission?.phase !== 'active';
-        }, { previousShots: beforeShot.shots }, { timeout: 10000 });
+        }, { previousShots: beforeShot.shots }, { timeout: 15000 });
         const afterShot = await page.evaluate((uid) => {
           const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
           const enemy = mission?.enemies.find((entry) => entry.uid === uid);
-          return {
-            hits: mission?.hits ?? -1,
-            hp: enemy?.hp ?? 0,
-            shots: mission?.shots ?? -1,
-            kills: mission?.kills ?? 0,
-            state: enemy?.state ?? 'missing',
-          };
+          return { hits: mission?.hits ?? -1, hp: enemy?.hp ?? 0 };
         }, target.uid);
-        if (afterShot.shots > beforeShot.shots
-          && afterShot.hits > beforeShot.hits
-          && afterShot.hp < beforeShot.hp) {
-          playerHitConfirmed = true;
-        }
-        if (afterShot.kills > beforeShot.kills && afterShot.state === 'Defeated') {
-          playerKillConfirmed = true;
-        }
+        if (afterShot.hits > beforeShot.hits && afterShot.hp < beforeShot.hp) playerHitConfirmed = true;
       }
-      if (!playerKillConfirmed) {
-        const combatState = await page.evaluate(() => {
-          const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
-          return {
-            phase: mission?.phase ?? 'missing',
-            enemies: mission?.enemies.map((enemy) => ({
-              type: enemy.type, state: enemy.state, hp: enemy.hp, x: enemy.x, y: enemy.y,
-            })) ?? [],
-            shots: mission?.shots ?? -1,
-            hits: mission?.hits ?? -1,
-            kills: mission?.kills ?? -1,
-          };
-        });
-        errors.push('Player-driven browser combat did not defeat a live enemy: '
-          + JSON.stringify({ playerHitConfirmed, combatState }));
+
+      const clearedByPlayer = await page.evaluate(() => {
+        const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
+        if (!mission) throw new Error('Mission disappeared during player-driven wave clear.');
+        return {
+          sceneIndex: mission.sceneIndex,
+          waveIndex: mission.waveIndex,
+          phase: mission.phase,
+          kills: mission.kills,
+          enemies: mission.enemies.map((enemy) => ({ type: enemy.type, state: enemy.state, hp: enemy.hp })),
+          xp: mission.accountXpEarned,
+          dollars: mission.dollarsEarned,
+          hits: mission.hits,
+        };
+      });
+      const expectedKills = waveStart.initialEnemyCount;
+      if (clearedByPlayer.kills - waveStart.initialKills !== expectedKills
+        || clearedByPlayer.enemies.some((enemy) => enemy.state !== 'Defeated')) {
+        errors.push('Real player input did not defeat every enemy in the first wave: '
+          + JSON.stringify({ waveStart, clearedByPlayer, playerHitConfirmed }));
+      }
+      if (!playerHitConfirmed) errors.push('Player-driven wave clear registered no confirmed hit.');
+
+      // The final kill is already credited above. The next 60 XP / $150 must
+      // therefore come from updateWaveFlow's actual wave-clear reward boundary.
+      const rewardBaseline = { xp: clearedByPlayer.xp, dollars: clearedByPlayer.dollars };
+      await page.waitForFunction(() => {
+        const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
+        return mission?.sceneIndex === 0 && mission.waveIndex === 1
+          && mission.phase === 'active' && mission.enemies.length > 0;
+      }, null, { timeout: 30000 });
+      playerWaveClear = await page.evaluate((baseline) => {
+        const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
+        return {
+          sceneIndex: mission?.sceneIndex ?? -1,
+          waveIndex: mission?.waveIndex ?? -1,
+          phase: mission?.phase ?? 'missing',
+          nextWaveEnemies: mission?.enemies.map((enemy) => enemy.type) ?? [],
+          waveAwarded: mission?.waveAwarded ?? false,
+          xpAwarded: (mission?.accountXpEarned ?? 0) - baseline.xp,
+          dollarsAwarded: (mission?.dollarsEarned ?? 0) - baseline.dollars,
+          kills: mission?.kills ?? -1,
+        };
+      }, rewardBaseline);
+      if (playerWaveClear.waveIndex !== 1 || playerWaveClear.nextWaveEnemies.length !== 2) {
+        errors.push('First-wave clear did not spawn the authored second wave: ' + JSON.stringify(playerWaveClear));
+      }
+      if (playerWaveClear.xpAwarded !== 60 || playerWaveClear.dollarsAwarded !== 150) {
+        errors.push('Wave-clear reward boundary was not exactly +60 XP / +$150: ' + JSON.stringify(playerWaveClear));
       }
     }
 
@@ -477,9 +536,12 @@ try {
         return {
           sceneCount: mission.missionScenes.length,
           wavesPerScene: mission.missionScenes.map((scene) => scene.waves.length),
+          startSceneIndex: mission.sceneIndex,
+          startWaveIndex: mission.waveIndex,
         };
       });
       const completedWaves = [];
+      if (playerWaveClear) completedWaves.push({ sceneIndex: 0, waveIndex: 0, enemies: 2, driver: 'player-input' });
       let completedTransitions = 0;
 
       for (let sceneIndex = 0; sceneIndex < routeShape.sceneCount; sceneIndex += 1) {
@@ -488,7 +550,8 @@ try {
           return mission?.sceneIndex === expectedScene && mission.phase === 'active';
         }, sceneIndex, { timeout: 15000 });
 
-        for (let waveIndex = 0; waveIndex < routeShape.wavesPerScene[sceneIndex]; waveIndex += 1) {
+        for (let waveIndex = sceneIndex === routeShape.startSceneIndex ? routeShape.startWaveIndex : 0;
+          waveIndex < routeShape.wavesPerScene[sceneIndex]; waveIndex += 1) {
           await page.waitForFunction(({ expectedScene, expectedWave }) => {
             const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
             return mission?.sceneIndex === expectedScene
