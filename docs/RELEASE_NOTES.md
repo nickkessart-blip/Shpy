@@ -263,3 +263,10 @@
 - Production wave scheduling, transition animation, extraction and result routing remain under test; enemy defeats are controlled test input. This does not claim full weapon-combat simulation or physical Android validation.
 - Desktop, hybrid touch+mouse and Android-like touch profiles continue to verify first-shot input before the desktop route-flow scenario.
 - CI passed on head `f54aada74984c19765fa213991df72fc37d700b0`, push run [46512813776](https://github.com/nickkessart-blip/Shpy/actions/runs/46512813776). Typecheck, all 168 unit tests, lint, build and the full browser smoke passed.
+
+
+## 2026-12-01 — Player-driven combat regression
+- Browser smoke now aims and fires through real desktop mouse input at a live enemy and asserts that the shot registers as a hit and reduces enemy HP.
+- CI run [46524240024](https://github.com/nickkessart-blip/Shpy/actions/runs/46524240024) passed all checks, including the production build and expanded browser smoke.
+- The full 11-wave route remains fixture-driven for enemy defeats; physical Android QA is still pending.
+- Reload smoke timeout increased to 30 seconds for low-FPS CI stability; reload/ammo-transfer assertions were retained.
