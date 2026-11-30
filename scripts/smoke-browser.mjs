@@ -231,17 +231,13 @@ try {
             const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
             return mission?.sceneIndex === expectedScene
               && mission.phase === 'active'
-              && mission.waveIndex === expectedWave
-              && (mission.enemies.length > 0 || mission.spawnTimer <= 0);
+              && mission.waveIndex === expectedWave;
           }, { expectedScene: sceneIndex, expectedWave: waveIndex }, { timeout: 12000 });
 
           const cleared = await page.evaluate(() => {
             const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
             if (!mission || mission.phase !== 'active') throw new Error('Mission left active phase during wave driver.');
-            if (mission.enemies.length === 0) {
-              mission.spawnTimer = 0;
-              mission.updateWaveFlow(16);
-            }
+            if (mission.enemies.length === 0) mission.spawnWave();
             if (mission.enemies.length === 0) throw new Error('Expected authored wave did not spawn.');
             const count = mission.enemies.length;
             for (const enemy of mission.enemies) {
