@@ -3,6 +3,7 @@ import { GAME_HEIGHT, GAME_WIDTH } from '../../app/GameDimensions';
 import { hasTouchInput } from '../../app/DeviceCapabilities';
 import { isMousePointerEvent } from '../systems/input/pointerInput';
 import { applyReserveAmmoSupply } from '../systems/weapons/ammoSupply';
+import { resolveShotPreflight } from '../systems/combat/shotPreflight';
 import { saveService } from '../../persistence/SaveService';
 import { BALANCE } from '../data/balance';
 import { getWeapon, getWeaponStats, LOADOUT_UNLOCKS, type WeaponId } from '../data/arsenal';
@@ -1233,20 +1234,25 @@ export class MissionScene extends Phaser.Scene {
     const save = saveService.load();
     const weapon = getWeapon(this.currentWeaponId);
     const weaponStats = getWeaponStats(this.currentWeaponId, save.upgrades);
-    if (this.magazine <= 0) { this.showToast('ПУСТО • НАЖМИТЕ R ДЛЯ ПЕРЕЗАРЯДКИ', 900); return; }
-
-    // Check special-target line of sight before any shot-side effects or ammo consumption.
+    // Special-target checks must finish before the first shot side effect is applied.
     const rouletteTarget = this.getCasinoRouletteTargetAtAim();
     const muzzleFxPoint = this.getWeaponMuzzle();
-    if (rouletteTarget) {
-      const targetWorld = this.cameras.main.getWorldPoint(
+    const rouletteTargetWorld = rouletteTarget
+      ? this.cameras.main.getWorldPoint(
         rouletteTarget.x + rouletteTarget.width / 2,
         rouletteTarget.y + rouletteTarget.height / 2,
-      );
-      if (isShotBlocked(muzzleFxPoint, targetWorld, this.getActiveCovers())) {
-        this.showToast('РУЛЕТКА ЗА СТОЛОМ • СМЕНИТЕ УГОЛ', 850);
-        return;
-      }
+      )
+      : null;
+    const preflight = resolveShotPreflight(
+      this.magazine, muzzleFxPoint, rouletteTargetWorld, this.getActiveCovers(),
+    );
+    if (preflight === 'empty-magazine') {
+      this.showToast('ПУСТО • НАЖМИТЕ R ДЛЯ ПЕРЕЗАРЯДКИ', 900);
+      return;
+    }
+    if (preflight === 'blocked-by-cover') {
+      this.showToast('РУЛЕТКА ЗА СТОЛОМ • СМЕНИТЕ УГОЛ', 850);
+      return;
     }
 
     this.magazine -= 1;
