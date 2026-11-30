@@ -449,7 +449,7 @@ try {
           };
         });
         throw new Error(String(error) + '\\nPlayer-driven wave progression diagnostics: '
-          + JSON.stringify({ waveStart, clearedByPlayer, diagnostic }));
+          + JSON.stringify({ waveStart, clearedByPlayer, diagnostic }), { cause: error });
       }
       playerWaveClear = await page.evaluate((baseline) => {
         const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
