@@ -1,3 +1,19 @@
+# Latest verified update — 2026-11-30 (after full-route regressions)
+
+- Active branch: `fix/p1-combat-ammo-consistency-2026-11-30`; PR #49 remains open and stacked on PR #48. PR #48 must merge before #49. Neither PR was merged at this verification point; do not assume main or GitHub Pages contains this work.
+- Latest code/test head: `20b8838106087170f110ed37865b2f86427dd165`.
+- CI run [46519536428](https://github.com/nickkessart-blip/Shpy/actions/runs/46519536428) completed successfully. It passed atlas integrity, import-boundary, TypeScript typecheck, 168 unit tests, ESLint, production build and the desktop/mobile browser startup smoke.
+- New browser regressions on this head: (1) dynamically place a blocker on the actual muzzle-to-roulette-target ray and assert a blocked shot changes neither ammo, shot count, cooldown nor roulette activation; (2) set pistol reserve to 110 before the real inter-sector transition and assert the weapon-specific reserve clamp produces 120 afterwards.
+- These are browser integration regressions, not physical Android QA. Full-route enemy defeats remain deterministic test input, not a full player-combat simulation or balance test.
+- Existing reward persistence semantics and save schema v7 remain unchanged. See `docs/REWARD_FLOW_AUDIT.md` before touching reward transactions.
+
+## Next implementation order
+1. Audit responsive mobile layout at wide phone aspect ratios. Inspect canvas sizing, safe areas, HUD, reticle, weapon rig, input hit targets and camera/aim coordinate consistency. Capture browser screenshots and add assertions before changing scaling.
+2. Fix wide-mobile letterboxing/layout without regressing desktop or hybrid mouse input. Keep gameplay coordinates and hitboxes authoritative.
+3. Add mission E2E for reload, pause/resume and real player-combat completion; clearly distinguish deterministic fixtures from simulated combat.
+4. Only after tests cover the affected seams, split `MissionScene.ts` into focused systems incrementally. Avoid wholesale rewrite.
+5. Physical Android multi-touch, orientation, safe-area, audio, haptics and performance QA remain required.
+
 # SHPY — AI handoff
 Updated: 2026-11-30 | Active task: final extraction phase and repository handoff (PR #49)
 
