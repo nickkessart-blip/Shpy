@@ -1,0 +1,184 @@
+{
+  "desktop_aim_map": [
+    {
+      "logical": {
+        "x": 1100,
+        "y": 300
+      },
+      "aim": {
+        "x": 1100,
+        "y": 300
+      },
+      "pointer": {
+        "id": 0,
+        "x": 1100,
+        "y": 300,
+        "worldX": 1100,
+        "worldY": 300,
+        "isDown": false
+      },
+      "rig": {
+        "x": 690.6,
+        "y": 766.7,
+        "rotation": 0.7200876890515318,
+        "scaleX": 1,
+        "scaleY": 1
+      },
+      "muzzle": {
+        "x": 807.7976112112975,
+        "y": 630.0664758327389
+      },
+      "rotation": 0.7200876890515318
+    },
+    {
+      "logical": {
+        "x": 300,
+        "y": 450
+      },
+      "aim": {
+        "x": 300,
+        "y": 450
+      },
+      "pointer": {
+        "id": 0,
+        "x": 300,
+        "y": 450,
+        "worldX": 300,
+        "worldY": 450,
+        "isDown": false
+      },
+      "rig": {
+        "x": 602.6,
+        "y": 774.95,
+        "rotation": -0.7497985178581157,
+        "scaleX": 1,
+        "scaleY": 1
+      },
+      "muzzle": {
+        "x": 478.46790930519614,
+        "y": 644.5842680773164
+      },
+      "rotation": -0.7497985178581157
+    },
+    {
+      "logical": {
+        "x": 640,
+        "y": 360
+      },
+      "aim": {
+        "x": 640,
+        "y": 360
+      },
+      "pointer": {
+        "id": 0,
+        "x": 640,
+        "y": 360,
+        "worldX": 640,
+        "worldY": 360,
+        "isDown": false
+      },
+      "rig": {
+        "x": 640,
+        "y": 770,
+        "rotation": 0,
+        "scaleX": 1,
+        "scaleY": 1
+      },
+      "muzzle": {
+        "x": 638,
+        "y": 590
+      },
+      "rotation": 0
+    },
+    {
+      "logical": {
+        "x": 1000,
+        "y": 620
+      },
+      "aim": {
+        "x": 1000,
+        "y": 620
+      },
+      "pointer": {
+        "id": 0,
+        "x": 1000,
+        "y": 620,
+        "worldX": 1000,
+        "worldY": 620,
+        "isDown": false
+      },
+      "rig": {
+        "x": 679.6,
+        "y": 784.3,
+        "rotation": 1.0969639997795273,
+        "scaleX": 1,
+        "scaleY": 1
+      },
+      "muzzle": {
+        "x": 838.8561051938028,
+        "y": 700.3863958675328
+      },
+      "rotation": 1.0969639997795273
+    }
+  ],
+  "desktop_fire2": {
+    "ammoBefore": {
+      "magazine": 6,
+      "reserve": 120
+    },
+    "ammoAfter": {
+      "magazine": 5,
+      "reserve": 120
+    }
+  },
+  "desktop_pca2": {
+    "aimA": {
+      "x": 1100,
+      "y": 250
+    },
+    "aimB": {
+      "x": 640,
+      "y": 330
+    },
+    "rig": {
+      "x": 640,
+      "y": 768.35,
+      "rotation": 0,
+      "scaleX": 1,
+      "scaleY": 1
+    },
+    "rotation": 0,
+    "muzzle": {
+      "x": 638,
+      "y": 588.35
+    }
+  },
+  "hybrid_boot2": {},
+  "hybrid_drag2": {
+    "finger": {
+      "from": {
+        "x": 430,
+        "y": 300
+      },
+      "to": {
+        "x": 800,
+        "y": 300
+      },
+      "delta": 370
+    },
+    "start": {},
+    "end": {},
+    "afterRelease": {}
+  },
+  "pca2": {
+    "noisePixels": 9015,
+    "gunPixels": 30098,
+    "centroid": {
+      "x": 960.3936474184331,
+      "y": 1004.4376702770949
+    },
+    "pcaAxisDeg": 18.8668741697038,
+    "aimDirDeg": -90,
+    "visualBarrelVsAimDeltaDeg": -71.13
+  }
+}

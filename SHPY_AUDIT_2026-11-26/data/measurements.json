@@ -1,0 +1,397 @@
+{
+  "desktop_mission_boot": {
+    "scene": "Mission",
+    "phase": "active",
+    "tutorialStep": "fire"
+  },
+  "desktop_aim_samples": [
+    {
+      "mouse": {
+        "x": 1100,
+        "y": 260
+      },
+      "aim": {
+        "x": 640,
+        "y": 360
+      },
+      "pointer": {
+        "id": 0,
+        "x": 1100,
+        "y": 260,
+        "worldX": 1100,
+        "worldY": 260,
+        "isDown": false
+      },
+      "rig": {
+        "x": 640,
+        "y": 770,
+        "rotation": 0,
+        "scaleX": 1,
+        "scaleY": 1
+      },
+      "muzzle": {
+        "x": 638,
+        "y": 590
+      }
+    },
+    {
+      "mouse": {
+        "x": 320,
+        "y": 460
+      },
+      "aim": {
+        "x": 640,
+        "y": 360
+      },
+      "pointer": {
+        "id": 0,
+        "x": 320,
+        "y": 460,
+        "worldX": 320,
+        "worldY": 460,
+        "isDown": false
+      },
+      "rig": {
+        "x": 640,
+        "y": 770,
+        "rotation": 0,
+        "scaleX": 1,
+        "scaleY": 1
+      },
+      "muzzle": {
+        "x": 638,
+        "y": 590
+      }
+    },
+    {
+      "mouse": {
+        "x": 640,
+        "y": 360
+      },
+      "aim": {
+        "x": 640,
+        "y": 360
+      },
+      "pointer": {
+        "id": 0,
+        "x": 640,
+        "y": 360,
+        "worldX": 640,
+        "worldY": 360,
+        "isDown": false
+      },
+      "rig": {
+        "x": 640,
+        "y": 770,
+        "rotation": 0,
+        "scaleX": 1,
+        "scaleY": 1
+      },
+      "muzzle": {
+        "x": 638,
+        "y": 590
+      }
+    },
+    {
+      "mouse": {
+        "x": 100,
+        "y": 100
+      },
+      "aim": {
+        "x": 640,
+        "y": 360
+      },
+      "pointer": {
+        "id": 0,
+        "x": 100,
+        "y": 100,
+        "worldX": 100,
+        "worldY": 100,
+        "isDown": false
+      },
+      "rig": {
+        "x": 640,
+        "y": 770,
+        "rotation": 0,
+        "scaleX": 1,
+        "scaleY": 1
+      },
+      "muzzle": {
+        "x": 638,
+        "y": 590
+      }
+    },
+    {
+      "mouse": {
+        "x": 1250,
+        "y": 700
+      },
+      "aim": {
+        "x": 640,
+        "y": 360
+      },
+      "pointer": {
+        "id": 0,
+        "x": 1250,
+        "y": 700,
+        "worldX": 1250,
+        "worldY": 700,
+        "isDown": false
+      },
+      "rig": {
+        "x": 640,
+        "y": 770,
+        "rotation": 0,
+        "scaleX": 1,
+        "scaleY": 1
+      },
+      "muzzle": {
+        "x": 638,
+        "y": 590
+      }
+    }
+  ],
+  "desktop_fire": {
+    "ammoBefore": {
+      "magazine": 6,
+      "reserve": 120
+    },
+    "ammoAfter": {
+      "magazine": 6,
+      "reserve": 120
+    },
+    "shotFlashBefore": null,
+    "phase": "active"
+  },
+  "desktop_reticle_shot": {
+    "mouse": {
+      "x": 860,
+      "y": 300
+    },
+    "aim": {
+      "x": 640,
+      "y": 360
+    },
+    "reticleScreen": {
+      "x": 640,
+      "y": 360
+    },
+    "rig": {
+      "x": 640,
+      "y": 770,
+      "rotation": 0,
+      "scaleX": 1,
+      "scaleY": 1
+    },
+    "muzzle": {
+      "x": 638,
+      "y": 590
+    }
+  },
+  "desktop_pageErrors": [],
+  "mobile_canvas_box": {
+    "left": 91,
+    "top": 0,
+    "width": 732.4375,
+    "height": 412
+  },
+  "mobile_mission_boot": {
+    "scene": "Mission",
+    "phase": "active",
+    "tutorialStep": "fire",
+    "isMobile": true,
+    "controlMode": "stick",
+    "aimSensitivity": 1.8,
+    "touchButtons": {
+      "ОРУЖИЕ": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "ЗАРЯД": {
+        "x": 733.7139282226562,
+        "y": 234.3800048828125,
+        "width": 65.91937255859375,
+        "height": 65.91937255859375,
+        "top": 234.3800048828125,
+        "right": 799.63330078125,
+        "bottom": 300.29937744140625,
+        "left": 733.7139282226562
+      },
+      "ОГОНЬ": {
+        "x": 722.7273559570312,
+        "y": 311.28594970703125,
+        "width": 87.89251708984375,
+        "height": 87.89248657226562,
+        "top": 311.28594970703125,
+        "right": 810.619873046875,
+        "bottom": 399.1784362792969,
+        "left": 722.7273559570312
+      },
+      "ПАУЗА": {
+        "x": 768.5046997070312,
+        "y": 102.54125213623047,
+        "width": 43.94622802734375,
+        "height": 43.946250915527344,
+        "top": 102.54125213623047,
+        "right": 812.450927734375,
+        "bottom": 146.4875030517578,
+        "left": 768.5046997070312
+      },
+      "УКЛОН": {
+        "x": 100.15547180175781,
+        "y": 336.9212646484375,
+        "width": 60.42610168457031,
+        "height": 60.42608642578125,
+        "top": 336.9212646484375,
+        "right": 160.58157348632812,
+        "bottom": 397.34735107421875,
+        "left": 100.15547180175781
+      },
+      "ГРАНАТА ×0": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "АПТЕЧКА ×0": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "stick": {
+        "x": 107.47984313964844,
+        "y": 155.64297485351562,
+        "width": 140.9942169189453,
+        "height": 140.99423217773438,
+        "top": 155.64297485351562,
+        "right": 248.47406005859375,
+        "bottom": 296.63720703125,
+        "left": 107.47984313964844
+      },
+      "overlay": {
+        "x": 91,
+        "y": 0,
+        "width": 732.4375,
+        "height": 411.99609375,
+        "top": 0,
+        "right": 823.4375,
+        "bottom": 411.99609375,
+        "left": 91
+      },
+      "canvas": {
+        "x": 91,
+        "y": 0,
+        "width": 732.4375,
+        "height": 412,
+        "top": 0,
+        "right": 823.4375,
+        "bottom": 412,
+        "left": 91
+      }
+    }
+  },
+  "mobile_hybrid_tap": {
+    "tapGame": {
+      "gx": 430,
+      "gy": 300
+    },
+    "pointer": {
+      "id": 1,
+      "x": 430,
+      "y": 300.00000888861496,
+      "worldX": 430,
+      "worldY": 300.00000888861496,
+      "isDown": false
+    },
+    "aim": {
+      "x": 640,
+      "y": 360
+    },
+    "cameraScroll": {
+      "x": 0,
+      "y": 0
+    },
+    "reticleScreen": {
+      "x": 640,
+      "y": 360
+    },
+    "ammo": {
+      "magazine": 6,
+      "reserve": 120
+    }
+  },
+  "mobile_hybrid_drag": {
+    "dragGame": {
+      "from": {
+        "x": 430,
+        "y": 300
+      },
+      "to": {
+        "x": 800,
+        "y": 300
+      },
+      "deltaX": 370
+    },
+    "before": {
+      "aim": {
+        "x": 640,
+        "y": 360
+      },
+      "scroll": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "after": {
+      "aim": {
+        "x": 640,
+        "y": 360
+      },
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "reticleScreen": {
+        "x": 640,
+        "y": 360
+      }
+    }
+  },
+  "mobile_fire_button": {
+    "fireButtonRect": {
+      "x": 722.7273559570312,
+      "y": 311.28594970703125,
+      "width": 87.89251708984375,
+      "height": 87.89248657226562,
+      "top": 311.28594970703125,
+      "right": 810.619873046875,
+      "bottom": 399.1784362792969,
+      "left": 722.7273559570312
+    },
+    "ammoBefore": {
+      "magazine": 6,
+      "reserve": 120
+    },
+    "ammoAfter": {
+      "magazine": 5,
+      "reserve": 120
+    },
+    "hp": 96
+  },
+  "mobile_pageErrors": []
+}

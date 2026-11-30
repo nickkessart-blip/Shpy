@@ -1,0 +1,286 @@
+{
+  "desktop_full_boot": {
+    "isMobile": false,
+    "phase": "active",
+    "tutorialStep": "fire"
+  },
+  "desktop_full_aim": {
+    "mouseLogical": {
+      "x": 1500,
+      "y": 400
+    },
+    "aim": {
+      "x": 940,
+      "y": 204.66666666666666
+    },
+    "isMobile": false,
+    "rig": {
+      "x": 673,
+      "y": 761.4566666666667,
+      "rotation": 0.4471415533926226,
+      "scaleX": 1,
+      "scaleY": 1
+    },
+    "muzzle": {
+      "x": 749.0268050237186,
+      "y": 598.2882723070803
+    }
+  },
+  "desktop_full_fire": {
+    "ammoBefore": {
+      "magazine": 6,
+      "reserve": 120
+    },
+    "ammoAfter": {
+      "magazine": 5,
+      "reserve": 120
+    }
+  },
+  "desktop_pca": {
+    "aimA": {
+      "x": 640,
+      "y": 330
+    },
+    "aimB": {
+      "x": 640,
+      "y": 330
+    },
+    "rig": {
+      "x": 640,
+      "y": 768.35,
+      "rotation": 0,
+      "scaleX": 1,
+      "scaleY": 1
+    },
+    "muzzle": {
+      "x": 638,
+      "y": 588.35
+    },
+    "rotation": 0
+  },
+  "desktop_window_boot": {
+    "isMobile": true,
+    "touchButtons": {
+      "ОРУЖИЕ": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "ЗАРЯД": {
+        "x": 1167.25,
+        "y": 496.79998779296875,
+        "width": 82.7999267578125,
+        "height": 82.79998779296875,
+        "top": 496.79998779296875,
+        "right": 1250.0499267578125,
+        "bottom": 579.5999755859375,
+        "left": 1167.25
+      },
+      "ОГОНЬ": {
+        "x": 1153.449951171875,
+        "y": 593.3999633789062,
+        "width": 110.4000244140625,
+        "height": 110.4000244140625,
+        "top": 593.3999633789062,
+        "right": 1263.8499755859375,
+        "bottom": 703.7999877929688,
+        "left": 1153.449951171875
+      },
+      "ПАУЗА": {
+        "x": 1210.949951171875,
+        "y": 128.8000030517578,
+        "width": 55.2000732421875,
+        "height": 55.19999694824219,
+        "top": 128.8000030517578,
+        "right": 1266.1500244140625,
+        "bottom": 184,
+        "left": 1210.949951171875
+      },
+      "УКЛОН": {
+        "x": 11.5,
+        "y": 625.5999755859375,
+        "width": 75.9000015258789,
+        "height": 75.9000244140625,
+        "top": 625.5999755859375,
+        "right": 87.4000015258789,
+        "bottom": 701.5,
+        "left": 11.5
+      },
+      "ГРАНАТА ×0": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "АПТЕЧКА ×0": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "stick": {
+        "x": 20.69999885559082,
+        "y": 397.8999938964844,
+        "width": 177.10000610351562,
+        "height": 177.10000610351562,
+        "top": 397.8999938964844,
+        "right": 197.80000495910645,
+        "bottom": 575,
+        "left": 20.69999885559082
+      },
+      "overlay": {
+        "x": 0,
+        "y": 0,
+        "width": 1279.949951171875,
+        "height": 719.8999633789062,
+        "top": 0,
+        "right": 1279.949951171875,
+        "bottom": 719.8999633789062,
+        "left": 0
+      },
+      "canvas": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720,
+        "top": 0,
+        "right": 1280,
+        "bottom": 720,
+        "left": 0
+      }
+    },
+    "controlMode": "stick"
+  },
+  "desktop_window_aim": {
+    "mouse": {
+      "x": 900,
+      "y": 250
+    },
+    "aim": {
+      "x": 640,
+      "y": 360
+    },
+    "isMobile": true
+  },
+  "mobile_hybrid_boot": {
+    "isMobile": true,
+    "controlMode": "tap",
+    "tutorialStep": "fire"
+  },
+  "mobile_hybrid_tap": {
+    "tap": {
+      "x": 430,
+      "y": 300
+    },
+    "aim": {
+      "x": 430,
+      "y": 300.00000888861496
+    },
+    "scroll": {
+      "x": 0,
+      "y": 0
+    },
+    "reticleScreen": {
+      "x": 430,
+      "y": 300.00000888861496
+    },
+    "ammo": {
+      "magazine": 5,
+      "reserve": 120
+    }
+  },
+  "mobile_hybrid_drag": {
+    "finger": {
+      "from": {
+        "x": 430,
+        "y": 300
+      },
+      "to": {
+        "x": 800,
+        "y": 300
+      },
+      "delta": 370
+    },
+    "before": {
+      "aim": {
+        "x": 430,
+        "y": 300.00000888861496
+      },
+      "scroll": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "after": {
+      "aim": {
+        "x": 430,
+        "y": 300.00000888861496
+      },
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "reticleScreen": {
+        "x": 430,
+        "y": 300.00000888861496
+      }
+    }
+  },
+  "mobile_stick_boot": {
+    "isMobile": true,
+    "controlMode": "stick",
+    "stick": {
+      "x": 107.47984313964844,
+      "y": 155.64297485351562,
+      "width": 140.9942169189453,
+      "height": 140.99423217773438,
+      "top": 155.64297485351562,
+      "right": 248.47406005859375,
+      "bottom": 296.63720703125,
+      "left": 107.47984313964844
+    }
+  },
+  "mobile_stick_velocity": {
+    "aimStart": {
+      "x": 640,
+      "y": 360
+    },
+    "aimEnd": {
+      "x": 1191.7993668774861,
+      "y": 360
+    },
+    "scrollEnd": {
+      "x": 270.1993668774862,
+      "y": 0
+    },
+    "holdMs": 1000,
+    "dx": 551.7993668774861,
+    "dy": 0
+  },
+  "pca_result": {
+    "diffPixelsTotal": 34934,
+    "gunRegionPixels": 28552,
+    "centroid": {
+      "x": 942.5904314934155,
+      "y": 907.6281871672737
+    },
+    "pcaAxisRad": 1.5304582630492287,
+    "pcaAxisDeg": 87.68879919364356,
+    "aimDirRad": -1.5707963267948966,
+    "aimDirDeg": -90,
+    "visualBarrelVsAimDeltaDeg": -2.31
+  }
+}
