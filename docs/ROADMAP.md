@@ -1,3 +1,56 @@
+## 2026-12-01 — Player-driven first-wave clear and reward boundary
+
+- [x] Wait for the first authored Casino wave to spawn before taking the player-driven test baseline.
+- [x] Defeat both first-wave enemies with real desktop mouse aim/fire input; no test-side HP/state mutation.
+- [x] Assert kill count increases by two and every first-wave enemy reaches `Defeated`.
+- [x] Assert production wave flow advances from wave index 0 to 1, spawns the second wave and awards exactly +60 XP / +$150.
+- [x] Continue the fixture-driven route test from wave 2; retain coverage for all remaining ten authored waves, sector transition, extraction and Results.
+- [x] CI passed on head `3f48cfcddb8f487b9332e631aba12b28f6b114e9`, run [46532956639](https://github.com/nickkessart-blip/Shpy/actions/runs/46532956639): atlas checks, import-boundary, typecheck, 168 unit tests, ESLint, production build and desktop/mobile browser smoke.
+- [ ] Add player-driven coverage for another combat slice (mixed enemy types / reload under pressure) without fixture-driven enemy defeats.
+- [ ] Review tutorial overlay/HUD visual balance and physical Android safe-area, multi-touch, orientation, audio, haptics and performance behavior.
+- [ ] Decompose `MissionScene.ts` in small, test-backed slices only.
+
+## 2026-12-01 — Player-driven enemy defeat regression
+
+- [x] Extend desktop browser combat coverage from a single hit to a confirmed enemy kill using real mouse aim/fire input.
+- [x] Assert shot and hit counters increase, enemy HP decreases, kill counter increases and the same enemy reaches `Defeated`; no test-side HP/state mutation.
+- [x] Preserve the separate deterministic 11-wave route test for production route orchestration, sector transition, extraction and Results.
+- [x] CI passed on head `db870b372691a53bf10a96976294fb10e7b2cf4d`, run [46528956958](https://github.com/nickkessart-blip/Shpy/actions/runs/46528956958): atlas checks, import-boundary, typecheck, 168 unit tests, ESLint, production build and desktop/mobile browser smoke.
+- [x] Review the 915×412 Android-like mission screenshot from artifact `shpy-browser-smoke`; controls reach the side gutters while the centered 16:9 game canvas remains unchanged.
+- [ ] Add player-driven repeated shots and wave clear, then verify real intermission and wave progression without fixture-driven enemy defeats.
+- [ ] Review the tutorial overlay/HUD visual balance and physical Android safe-area, multi-touch, orientation, audio, haptics and performance behavior.
+- [ ] Decompose `MissionScene.ts` in small, test-backed slices only.
+
+
+
+## 2026-11-30 — Reload and pause/resume browser coverage
+- [x] Verify desktop R-key reload completes and transfers reserve ammo into the magazine.
+- [x] Verify Android-like touch reload button completes and transfers reserve ammo into the magazine.
+- [x] Verify desktop Escape pauses and resumes the mission.
+- [x] Verify mobile pause button pauses and resumes the mission.
+- [x] Expanded browser smoke passed CI run [46522445836](https://github.com/nickkessart-blip/Shpy/actions/runs/46522445836) on test head `2ebd1bcb802094811c1800cb76dbc7571b675676`.
+- [ ] Add player-driven combat completion E2E, separate from deterministic route orchestration fixture.
+- [ ] Validate reload/pause/resume on a physical Android device.
+
+
+## 2026-11-30 — Wide-mobile control overlay
+- [x] Extend the DOM control overlay across the full game host instead of clipping it to the centered 16:9 Phaser canvas.
+- [x] Keep the game canvas and logical world coordinates unchanged; use the side gutters for physical touch controls on wide landscape phones.
+- [x] Add browser assertions that the overlay spans the host and the fire button reaches beyond the canvas edge when side gutters exist.
+- [x] CI passed on code/test head `bc1081887dc77a9cef72aaed87960949645ce781`, run [46521043191](https://github.com/nickkessart-blip/Shpy/actions/runs/46521043191).
+- [ ] Review mission screenshots for HUD balance and verify physical safe-area behavior on Android.
+- [ ] Add reload, pause/resume and player-driven mission completion browser coverage.
+
+
+## 2026-11-30 — Ammo integrity and route regression coverage
+- [x] Add a browser regression that places cover on the actual muzzle-to-roulette-target ray and verifies a blocked shot has no ammo/stat/cooldown/activation side effects.
+- [x] Add an inter-sector integration regression that verifies pistol reserve ammunition is clamped to its own capacity (120) after the real transition.
+- [x] Re-run atlas checks, import-boundary, typecheck, 168 unit tests, lint, production build and desktop/mobile browser smoke.
+- [x] CI passed on code/test head `20b8838106087170f110ed37865b2f86427dd165`, run [46519536428](https://github.com/nickkessart-blip/Shpy/actions/runs/46519536428).
+- [ ] Audit wide-mobile responsive layout and safe-area handling with browser screenshots; preserve desktop and hybrid input.
+- [ ] Add mission browser coverage for reload, pause/resume and player-driven mission completion.
+- [ ] Perform physical Android QA; browser emulation is not a substitute.
+- [ ] Decompose `MissionScene.ts` only in small, test-backed slices.
 # SHPY — ROADMAP
 Rebased 2026-11-25 | Approved product direction: see [GAME_BIBLE.md](GAME_BIBLE.md).
 
@@ -32,7 +85,7 @@ Older roadmap sections and numeric SHPY prototype phase labels are historical im
 - [x] Start, HQ, Operations, Loadout, Computer, Settings, Mission and Results scenes.
 - [x] Casino operation slice and East Express passenger-carriage slice.
 - [x] Four weapon definitions, six personal upgrade tracks, grenades and medkit.
-- [x] Account progression, Dollars and local save migration through schema v6.
+- [x] Account progression, Dollars and local save migration through schema v7.
 - [x] Operative roster with timed assignments and component rewards.
 - [x] Basic enemy archetypes, state machine, wave flow, cover states and attack telegraphs.
 - [~] Mobile world-space aim stick is now the default; camera follows the reticle through authored mission bounds. Hybrid tap-and-drag uses the same world-space camera-follow contract. Physical Android validation remains open.
@@ -46,8 +99,21 @@ Older roadmap sections and numeric SHPY prototype phase labels are historical im
 - [x] Add headless Vite + Chromium end-to-end smoke in CI: desktop 1280×720 completes Start → HQ → Operations → Mission and fires once with mouse; hybrid touch-capable desktop keeps mouse fire while the mobile DOM controls are present; Android-like 915×412 navigates by touch and fires through the DOM button. All three profiles reach active Mission with exactly one shot and no page/console/resource errors (push run `46501430902`, PR run `46501444346`).
 - [ ] Fix wide mobile letterboxing: 915×412 currently renders the 16:9 game canvas at 732×412, leaving about 91px unused on each side. Any change must preserve HUD, aim, camera and hitbox coordinates.
 - [ ] Extend browser E2E to reload, pause/resume and full operation completion. The current smoke stops after the first shot.
-- [ ] Add an explicit mission extraction phase and define transactional/partial-failure rewards; avoid rewarding repeatable early-wave/death farming more than successful operation progress.
+- [~] Add a final extraction phase after the last combat sector: a six-second authored corridor exit precedes Results; state logic has deterministic unit tests. This is a cinematic route exit, not an interactive holdout/escort mechanic. PR #49; full browser completion E2E still pending.
+- [x] Audit current reward persistence: kill/wave rewards are committed immediately and survive failure; the mission bonus is success-only. See `REWARD_FLOW_AUDIT.md`.
+- [ ] Decide explicit abandon/failure policy and anti-farm rules before changing reward transactions; no abandon action currently exists.
 - [ ] Complete physical Android QA. Browser/CI results use emulation, not a real device.
+
+## P1 ammunition integrity follow-up — 2026-11-30
+
+- [x] Reject blocked roulette special shots before spending ammo, recording a shot, advancing tutorial state or playing firing feedback. Pure shot-preflight tests cover blocked/clear/empty/ordinary paths.
+- [x] Clamp between-sector reserve grants to each weapon's own capacity; report actual grants in the transition toast. Unit tests cover normal, partial, full and invalid states.
+- [x] CI push run `46502706116` and PR run `46502718405` passed, including typecheck, unit tests, lint, build and the three-profile mission browser smoke.
+- [ ] Add a browser interaction test for a blocked roulette target and verify ammo/shot count do not change.
+- [ ] Test reserve grants across a real multi-sector run with two or three equipped weapons.
+- [x] Replace the final-wave shortcut with a deterministic full-route driver across all authored Casino waves and the real sector transition; desktop, hybrid and Android-like first-shot checks remain. CI passed on head `f54aada74984c19765fa213991df72fc37d700b0`, push run `46512813776`.
+- [x] Add deterministic full-route browser E2E through all 11 authored Casino waves, inter-sector transition, extraction and Results. Enemy defeat is test input; weapon combat itself is not simulated. CI passed on head `f54aada74984c19765fa213991df72fc37d700b0`, push run `46512813776`.
+- [ ] Complete physical Android QA and test reserve supply across a multi-sector run with multiple equipped weapons.
 
 ## Production order
 
@@ -228,3 +294,10 @@ Every completed, CI-validated implementation slice must be integrated into `main
 - [x] Keep in-flight shot outcomes deterministic; projectiles launched after destruction use the open lane.
 - [x] Add unit coverage for damage values by enemy archetype.
 - [ ] Tune cover survivability and relocation pressure on physical Android after visual playtesting.
+
+## 2026-12-01 — Player-driven combat hit regression
+- Added a desktop browser scenario using actual mouse aim/fire input against a live enemy. It checks clear aim feedback, waits for active phase and weapon cooldown, fires, then verifies shot count, hit count and enemy HP decrease.
+- CI run [46524240024](https://github.com/nickkessart-blip/Shpy/actions/runs/46524240024) passed atlas checks, import-boundary, typecheck, 168 unit tests, ESLint, production build and browser smoke on head `26eec5f1db42d6408c18d75f39558cf63a3099af`.
+- The 11-wave Casino route test remains deterministic fixture-driven for enemy defeats; it validates route orchestration, not a complete player combat run. Physical Android QA remains outstanding.
+- Reload browser wait is 30 seconds to tolerate frame-driven Phaser timers on very low-FPS CI runners; the ammo-transfer assertion remains mandatory.
+

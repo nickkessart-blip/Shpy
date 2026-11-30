@@ -2,9 +2,13 @@ import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../app/GameDimensions';
 import { hasTouchInput } from '../../app/DeviceCapabilities';
 import { isMousePointerEvent } from '../systems/input/pointerInput';
+import { applyReserveAmmoSupply } from '../systems/weapons/ammoSupply';
+import { resolveShotPreflight } from '../systems/combat/shotPreflight';
+import { advanceExtraction, EXTRACTION_DURATION_MS, type ExtractionState } from '../systems/missions/extractionFlow';
 import { saveService } from '../../persistence/SaveService';
 import { BALANCE } from '../data/balance';
 import { getWeapon, getWeaponStats, LOADOUT_UNLOCKS, type WeaponId } from '../data/arsenal';
+
 import { ENEMIES, type EnemyType } from '../data/enemies';
 import { CASINO_MISSION, getMissionDefinition, type CoverDefinition, type MissionSceneDefinition } from '../data/missions';
 import { applyCoverDamage, createCoverDurability, type CoverDurabilityState } from '../systems/combat/coverDurability';
@@ -56,6 +60,13 @@ import {
   isCasinoRouletteTargetAtScreenPoint,
   type CasinoRouletteTargetScreenRect,
 } from '../systems/missions/casinoRouletteTarget';
+
+const WEAPON_AMMO_LABEL: Record<WeaponId, string> = {
+  pistol: 'ПИСТОЛЕТ',
+  smg: 'ПП',
+  shotgun: 'ДРОБОВИК',
+  rifle: 'ВИНТОВКА',
+};
 
 type EnemyState = 'Entering' | 'Exposed' | 'Aiming' | 'Attacking' | 'SeekingCover' | 'Hidden' | 'Peeking' | 'Repositioning' | 'Defeated';
 type TutorialStep = 'fire' | 'reload' | 'telegraph' | 'dodge' | 'cover' | 'finish';
@@ -130,6 +141,7 @@ export class MissionScene extends Phaser.Scene {
   private reloadHint!: Phaser.GameObjects.Text;
   private backgroundArt?: Phaser.GameObjects.Image;
   private transitionOverlay?: Phaser.GameObjects.Container;
+  private transitionAmmoSummary = 'БОЕЗАПАС ПОЛОН';
   private transitionWalkTweens: Phaser.Tweens.Tween[] = [];
   private aim: Point = { x: GAME_WIDTH / 2, y: GAME_HEIGHT / 2 };
   private enemies: RuntimeEnemy[] = [];
@@ -137,7 +149,12 @@ export class MissionScene extends Phaser.Scene {
   private sceneIndex = 0;
   private waveIndex = 0;
   private spawnTimer = 300;
-  private phase: 'active' | 'transition' | 'finished' | 'paused' = 'active';
+  private phase: 'active' | 'transition' | 'extraction' | 'finished' | 'paused' = 'active';
+  private extractionState: ExtractionState = 'idle';
+  private extractionRemainingMs = 0;
+  private extractionDeadlineAt = 0;
+  private extractionActor?: Phaser.GameObjects.Container;
+  private extractionStatus?: Phaser.GameObjects.Text;
   private maxHp: number = BALANCE.player.maxHp[0];
   private hp: number = BALANCE.player.maxHp[0];
   private magazine: number = BALANCE.weapon.magazine[0];
@@ -225,6 +242,11 @@ export class MissionScene extends Phaser.Scene {
     this.waveIndex = 0;
     this.spawnTimer = 300;
     this.phase = 'active';
+    this.extractionState = 'idle';
+    this.extractionRemainingMs = 0;
+    this.extractionDeadlineAt = 0;
+    this.extractionActor = undefined;
+    this.extractionStatus = undefined;
     this.maxHp = BALANCE.player.maxHp[initialSave.upgrades.health];
     this.hp = this.maxHp;
     this.selectedWeapons = initialSave.loadout.weapons.length > 0 ? [...initialSave.loadout.weapons] : ['pistol'];
@@ -264,6 +286,7 @@ export class MissionScene extends Phaser.Scene {
     this.casinoJackpotManualState = null;
     this.backgroundArt = undefined;
     this.transitionOverlay = undefined;
+    this.transitionAmmoSummary = 'БОЕЗАПАС ПОЛОН';
     this.transitionWalkTweens = [];
     this.isMobileControls = hasTouchInput();
     this.mobileFireHeld = false;
@@ -603,6 +626,27 @@ export class MissionScene extends Phaser.Scene {
       return;
     }
 
+    if (this.phase === 'extraction') {
+      // Phaser clamps its frame delta. Use a wall-clock deadline so a low-FPS
+      // device still completes the short presentation in the intended real time.
+      this.extractionRemainingMs = Math.max(0, this.extractionDeadlineAt - Date.now());
+      const extraction = advanceExtraction(this.extractionState, this.extractionRemainingMs, 0);
+      this.extractionState = extraction.state;
+      this.extractionRemainingMs = extraction.remainingMs;
+      const progress = 1 - this.extractionRemainingMs / EXTRACTION_DURATION_MS;
+      if (this.extractionActor) {
+        this.extractionActor.x = Phaser.Math.Linear(-90, GAME_WIDTH + 100, Phaser.Math.Clamp(progress, 0, 1));
+      }
+      this.extractionStatus?.setText(
+        this.extractionState === 'complete'
+          ? 'ЭВАКУАЦИЯ ЗАВЕРШЕНА'
+          : 'ПОДХОД К ТОЧКЕ ЭВАКУАЦИИ • ' + Math.ceil(this.extractionRemainingMs / 1000),
+      );
+      this.drawFrame();
+      if (this.extractionState === 'complete') this.finishMission(true);
+      return;
+    }
+
     if (this.reloading > 0) {
       this.reloading -= inputDelta;
       if (this.reloading <= 0) this.finishReload();
@@ -841,8 +885,73 @@ export class MissionScene extends Phaser.Scene {
     } else if (this.sceneIndex + 1 < this.missionScenes.length) {
       this.beginLocationTransition();
     } else {
-      this.finishMission(true);
+      this.beginExtraction();
     }
+  }
+
+  private beginExtraction(): void {
+    if (this.extractionState !== 'idle' || this.resultSent) return;
+    this.extractionState = 'active';
+    this.extractionRemainingMs = EXTRACTION_DURATION_MS;
+    this.extractionDeadlineAt = Date.now() + EXTRACTION_DURATION_MS;
+    this.phase = 'extraction';
+    this.mobileFireHeld = false;
+    this.desktopFireHeld = false;
+    this.mobileFirePointerId = null;
+    this.mobileLookPointerId = null;
+    this.mobileLookLastPointer = null;
+
+    // Reuse the authored corridor transition as the final route exit, not as another combat wave.
+    const corridor = this.add.graphics();
+    corridor.fillGradientStyle(0x101821, 0x101821, 0x26313b, 0x111820, 1);
+    corridor.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
+    corridor.fillStyle(0x0b1118, 1);
+    corridor.fillRect(0, 0, GAME_WIDTH, 82);
+    corridor.fillStyle(0x1c2732, 1);
+    corridor.fillRect(0, 82, GAME_WIDTH, 350);
+    corridor.fillStyle(0x252e37, 1);
+    corridor.fillRect(0, 432, GAME_WIDTH, 288);
+    corridor.lineStyle(3, 0x526171, 0.45);
+    corridor.lineBetween(0, 82, GAME_WIDTH, 82);
+    corridor.lineBetween(0, 432, GAME_WIDTH, 432);
+    corridor.lineStyle(2, 0x687888, 0.24);
+    corridor.lineBetween(0, 432, 510, 720);
+    corridor.lineBetween(GAME_WIDTH, 432, 770, 720);
+    for (let i = 0; i < 5; i += 1) {
+      const x = 150 + i * 220;
+      corridor.fillStyle(0xc28e50, 0.12);
+      corridor.fillRoundedRect(x, 112, 94, 10, 4);
+      corridor.lineStyle(2, 0x738393, 0.22);
+      corridor.lineBetween(x + 46, 150, x + 46, 410);
+    }
+
+    const exit = this.add.graphics();
+    exit.fillStyle(0x080d13, 1);
+    exit.fillRect(1055, 165, 150, 300);
+    exit.lineStyle(8, 0x8f704d, 0.95);
+    exit.strokeRect(1055, 165, 150, 300);
+    exit.lineStyle(2, 0xe5bd7b, 0.75);
+    exit.lineBetween(1080, 190, 1180, 190);
+    exit.fillStyle(0xe6b66e, 0.9);
+    exit.fillRect(1092, 207, 76, 5);
+
+    this.extractionActor = this.createWalkingActor();
+    const title = this.add.text(GAME_WIDTH / 2, 88, 'ОПЕРАЦИЯ ВЫПОЛНЕНА', {
+      fontSize: '34px', color: '#f2d2a1', fontStyle: 'bold',
+      stroke: '#10161d', strokeThickness: 6, letterSpacing: 3,
+    }).setOrigin(0.5);
+    const subtitle = this.add.text(GAME_WIDTH / 2, 132, 'ЭВАКУАЦИЯ • ВЫХОД В БЕЗОПАСНУЮ ЗОНУ', {
+      fontSize: '18px', color: '#d5dee7', fontStyle: 'bold',
+      stroke: '#10161d', strokeThickness: 4, letterSpacing: 2,
+    }).setOrigin(0.5);
+    this.extractionStatus = this.add.text(GAME_WIDTH / 2, 610,
+      'ПОДХОД К ТОЧКЕ ЭВАКУАЦИИ • ' + Math.ceil(EXTRACTION_DURATION_MS / 1000), {
+        fontSize: '17px', color: '#f0c16d', fontStyle: 'bold',
+        stroke: '#10161d', strokeThickness: 4, letterSpacing: 1,
+      }).setOrigin(0.5);
+    this.transitionOverlay = this.add.container(0, 0, [
+      corridor, exit, this.extractionActor, title, subtitle, this.extractionStatus,
+    ]).setDepth(100);
   }
 
   private clearEnemySprites(): void {
@@ -863,11 +972,18 @@ export class MissionScene extends Phaser.Scene {
     this.reloading = 0;
     this.hp = Math.min(this.maxHp, this.hp + BALANCE.supplies.intermissionHealing);
     const upgrades = saveService.load().upgrades;
+    const ammoSupplySummary: string[] = [];
     for (const weaponId of this.selectedWeapons) {
       const ammo = this.weaponAmmo.get(weaponId);
-      const supply = getWeaponStats(weaponId, upgrades).intermissionAmmo;
-      if (ammo) ammo.reserve += supply;
+      if (!ammo) continue;
+      const stats = getWeaponStats(weaponId, upgrades);
+      const refill = applyReserveAmmoSupply(ammo.reserve, stats.reserveAmmo, stats.intermissionAmmo);
+      ammo.reserve = refill.reserve;
+      if (refill.granted > 0) ammoSupplySummary.push(WEAPON_AMMO_LABEL[weaponId] + ' +' + refill.granted);
     }
+    this.transitionAmmoSummary = ammoSupplySummary.length > 0
+      ? ammoSupplySummary.join(' / ')
+      : 'БОЕЗАПАС ПОЛОН';
     const currentAmmo = this.weaponAmmo.get(this.currentWeaponId);
     if (currentAmmo) { this.magazine = currentAmmo.magazine; this.reserve = currentAmmo.reserve; }
 
@@ -986,8 +1102,8 @@ export class MissionScene extends Phaser.Scene {
           onComplete: () => {
             curtain.destroy();
             this.phase = 'active';
-            this.showToast('СНАБЖЕНИЕ: +' + BALANCE.supplies.intermissionHealing + ' HP • +'
-              + BALANCE.supplies.intermissionAmmo + ' ПАТРОНОВ • ' + this.sceneDef.subtitle, 2100);
+            this.showToast('СНАБЖЕНИЕ: +' + BALANCE.supplies.intermissionHealing + ' HP • '
+              + this.transitionAmmoSummary + ' • ' + this.sceneDef.subtitle, 2100);
           },
         });
       },
@@ -1216,7 +1332,26 @@ export class MissionScene extends Phaser.Scene {
     const save = saveService.load();
     const weapon = getWeapon(this.currentWeaponId);
     const weaponStats = getWeaponStats(this.currentWeaponId, save.upgrades);
-    if (this.magazine <= 0) { this.showToast('ПУСТО • НАЖМИТЕ R ДЛЯ ПЕРЕЗАРЯДКИ', 900); return; }
+    // Special-target checks must finish before the first shot side effect is applied.
+    const rouletteTarget = this.getCasinoRouletteTargetAtAim();
+    const muzzleFxPoint = this.getWeaponMuzzle();
+    const rouletteTargetWorld = rouletteTarget
+      ? this.cameras.main.getWorldPoint(
+        rouletteTarget.x + rouletteTarget.width / 2,
+        rouletteTarget.y + rouletteTarget.height / 2,
+      )
+      : null;
+    const preflight = resolveShotPreflight(
+      this.magazine, muzzleFxPoint, rouletteTargetWorld, this.getActiveCovers(),
+    );
+    if (preflight === 'empty-magazine') {
+      this.showToast('ПУСТО • НАЖМИТЕ R ДЛЯ ПЕРЕЗАРЯДКИ', 900);
+      return;
+    }
+    if (preflight === 'blocked-by-cover') {
+      this.showToast('РУЛЕТКА ЗА СТОЛОМ • СМЕНИТЕ УГОЛ', 850);
+      return;
+    }
 
     this.magazine -= 1;
     this.storeCurrentAmmo();
@@ -1226,7 +1361,6 @@ export class MissionScene extends Phaser.Scene {
     this.shotFlash = this.currentWeaponId === 'shotgun' ? 220 : 165;
     this.weaponRecoil = weapon.recoil * 2.8;
     this.weaponRecoilAngle = Math.min(0.075, 0.038 + weapon.recoil * 0.00045);
-    const muzzleFxPoint = this.getWeaponMuzzle();
     if (AssetCatalog.hasTexture(this, 'effect-muzzle-flare')) {
       const flash = this.add.image(muzzleFxPoint.x, muzzleFxPoint.y, 'effect-muzzle-flare')
         .setDepth(24).setBlendMode(Phaser.BlendModes.ADD).setScale(this.currentWeaponId === 'shotgun' ? 0.48 : 0.34);
@@ -1240,16 +1374,7 @@ export class MissionScene extends Phaser.Scene {
         this.currentWeaponId === 'shotgun' ? 0.0032 : weapon.recoil * 0.00006);
     }
 
-    const rouletteTarget = this.getCasinoRouletteTargetAtAim();
     if (rouletteTarget) {
-      const targetWorld = this.cameras.main.getWorldPoint(
-        rouletteTarget.x + rouletteTarget.width / 2,
-        rouletteTarget.y + rouletteTarget.height / 2,
-      );
-      if (isShotBlocked(muzzleFxPoint, targetWorld, this.getActiveCovers())) {
-        this.showToast('РУЛЕТКА ЗА СТОЛОМ • СМЕНИТЕ УГОЛ', 850);
-        return;
-      }
       this.activateCasinoRoulette();
       return;
     }
@@ -1823,15 +1948,14 @@ export class MissionScene extends Phaser.Scene {
     const host = canvas.parentElement;
     if (!overlay || !host) return;
     const hostRect = host.getBoundingClientRect();
-    const canvasRect = canvas.getBoundingClientRect();
-    // Keep touch targets physically usable on compact landscape phones.
-    // The old GAME_WIDTH/GAME_HEIGHT ratio shrank a 96px fire button to ~48px
-    // on a 640px-wide phone, despite the control overlay being correctly aligned.
-    const controlScale = getMobileControlScale(canvasRect.width, canvasRect.height);
-    overlay.style.left = Math.round(canvasRect.left - hostRect.left) + 'px';
-    overlay.style.top = Math.round(canvasRect.top - hostRect.top) + 'px';
-    overlay.style.width = Math.round(canvasRect.width / controlScale) + 'px';
-    overlay.style.height = Math.round(canvasRect.height / controlScale) + 'px';
+    // The game canvas can be narrower than the phone in landscape (Scale.FIT
+    // preserves 16:9). Keep the gameplay viewport unchanged, but let the DOM
+    // controls use the full safe-area host so the side gutters remain usable.
+    const controlScale = getMobileControlScale(hostRect.width, hostRect.height);
+    overlay.style.left = '0px';
+    overlay.style.top = '0px';
+    overlay.style.width = Math.round(hostRect.width / controlScale) + 'px';
+    overlay.style.height = Math.round(hostRect.height / controlScale) + 'px';
     overlay.style.transform = 'scale(' + controlScale + ')';
     overlay.style.transformOrigin = 'top left';
     overlay.style.right = 'auto';
@@ -1890,7 +2014,7 @@ export class MissionScene extends Phaser.Scene {
   }
 
   private openSettings(): void {
-    if (this.phase === 'finished' || this.phase === 'transition') return;
+    if (this.phase !== 'active' && this.phase !== 'paused') return;
     this.pauseOverlay?.destroy(true);
     this.pauseOverlay = undefined;
     this.phase = 'active';
@@ -1900,7 +2024,7 @@ export class MissionScene extends Phaser.Scene {
   }
 
   private togglePause(): void {
-    if (this.phase === 'finished' || this.phase === 'transition') return;
+    if (this.phase !== 'active' && this.phase !== 'paused') return;
     if (this.phase === 'paused') {
       this.phase = 'active';
       this.pauseOverlay?.destroy();

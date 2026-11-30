@@ -1,8 +1,10 @@
-# SHPY — Prototype 0.1
+# SHPY — Web prototype
 
-Модульный 2D-прототип шпионской инкременталки на Phaser 4 + TypeScript + Vite.
+Шпионский комедийный 2D rail-shooter с развитием агентства на Phaser 4 + TypeScript + Vite.
 
 ## Документы
+- [docs/README.md](docs/README.md) — карта документации, приоритет источников и актуальные ссылки на аудит/производственный план.
+
 ## Инструкции для AI-агентов
 - [docs/AI_HANDOFF.md](docs/AI_HANDOFF.md) — актуальная точка входа: ветка, PR, проверенные статусы, ограничения и следующий шаг.
 - [docs/AI_SKILLS_RESEARCH.md](docs/AI_SKILLS_RESEARCH.md) — совместимые игровые skills, инструменты GameDevkit и проверенные источники ассетов.

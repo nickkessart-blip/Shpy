@@ -1,4 +1,60 @@
+## 2026-12-01 — Player-driven first-wave clear regression
+
+- Extended desktop browser smoke from one player-driven kill to a complete first-wave clear using real mouse aiming and firing.
+- The test waits for the authored enemies to spawn, defeats both through the real input path and asserts two kill increments and `Defeated` states; it never edits enemy HP/state.
+- Verified production wave flow: wave index advances from 0 to 1, the second authored wave spawns, and the wave reward boundary grants exactly +60 XP and +$150.
+- CI run [46532956639](https://github.com/nickkessart-blip/Shpy/actions/runs/46532956639) passed atlas checks, import-boundary, TypeScript typecheck, all 168 unit tests, ESLint, production build and desktop/mobile browser smoke.
+- The full 11-wave Casino route test continues separately with fixture-controlled defeats for the remaining ten waves, and still reaches sector transition, extraction and Results. This is not a full player-driven mission clear.
+- Physical Android QA remains outstanding.
+
+## 2026-12-01 — Player-driven enemy defeat browser regression
+
+- Expanded the desktop browser combat smoke to confirm a complete enemy defeat using real mouse aiming and firing, not a test-side HP/state override.
+- The regression asserts shot/hit counter increments, target HP reduction, kill-counter increment and transition to the target's `Defeated` state; it retries with bounded attempts and useful diagnostics.
+- CI run [46528956958](https://github.com/nickkessart-blip/Shpy/actions/runs/46528956958) passed atlas checks, import-boundary, TypeScript typecheck, all 168 unit tests, ESLint, production build and desktop/mobile browser smoke.
+- Reviewed the Android-like 915×412 screenshot: touch controls occupy the wide host side gutters, while the 16:9 game canvas remains centered. The screenshot still has the tutorial overlay active; this is not physical Android QA.
+- The 11-wave Casino route test remains separately fixture-driven for enemy defeats. This regression proves one real player-input kill, not player-driven wave progression or full mission completion.
+
+
+
+## 2026-11-30 — Reload and pause/resume input regression tests
+- Extended browser smoke to reload using the desktop R key and the Android-like touch reload button; both paths verify ammo moves from reserve into the magazine.
+- Added pause/resume checks using Escape on desktop and the mobile pause button on touch.
+- Expanded smoke passed CI run [46522445836](https://github.com/nickkessart-blip/Shpy/actions/runs/46522445836). The preceding run [46521925011](https://github.com/nickkessart-blip/Shpy/actions/runs/46521925011) had a one-off reload completion timeout; the diagnostic rerun passed without production-code changes.
+- This is browser automation, not physical Android QA or a full player-driven combat simulation.
+
+
+## 2026-11-30 — Wide-mobile touch controls
+- Extended the DOM touch-control layer to the full landscape viewport host, including side gutters outside the centered 16:9 game canvas.
+- Kept Phaser canvas scaling, logical world coordinates, camera and combat hitboxes unchanged; the change only repositions the physical touch-control layer.
+- Added Playwright assertions for full-host overlay bounds and fire-button placement beyond the canvas edge on wide mobile viewports.
+- CI passed on code/test head `bc1081887dc77a9cef72aaed87960949645ce781`, run [46521043191](https://github.com/nickkessart-blip/Shpy/actions/runs/46521043191).
+- Browser emulation is not physical Android QA; safe-area, multi-touch, orientation, audio, haptics and performance still need device testing.
+
+
+## 2026-11-30 — Combat/ammo browser regression follow-up
+- Added a browser regression that dynamically places cover between the weapon muzzle and the roulette target, then verifies a blocked shot does not consume ammunition, increment shot statistics, start cooldown or activate the wheel.
+- Added an inter-sector browser integration check that verifies the pistol reserve is clamped to its own capacity after the real sector transition.
+- CI passed on code/test head `20b8838106087170f110ed37865b2f86427dd165`, run [46519536428](https://github.com/nickkessart-blip/Shpy/actions/runs/46519536428): atlas integrity, import-boundary, typecheck, 168 unit tests, ESLint, production build and browser smoke.
+- This evidence is browser automation only. Physical Android QA and full player-driven combat simulation remain outstanding.
 # SHPY — Release notes
+
+## 2026-11-30 — Final extraction phase (PR #49, CI passed)
+- The last combat wave now enters a dedicated extraction phase instead of jumping straight to Results.
+- The player-agent crosses the existing authored corridor toward a marked safe exit over six seconds; success rewards and Results are triggered after the exit sequence completes.
+- Added a Phaser-independent extraction state helper and deterministic unit tests for progress, completion, clamping, idle state and repeated completion.
+- This first slice is cinematic, not an interactive holdout/escort mechanic. No extra combat wave or unapproved gameplay objective was added.
+- Added a deterministic desktop browser fixture that enters the actual final-wave completion path, verifies the extraction phase, waits for the exit sequence and asserts the Results scene. This does not automate every earlier combat wave or the sector transition.
+- Full CI passed on code/test head `bc0a24e5de9b56b05ceb44c42534ba29fb7c6572`: push run `46508543399` and PR run `46508556847`. The extraction timer uses a wall-clock deadline rather than Phaser's clamped frame delta.
+- Full manual-play completion E2E and physical Android validation remain outstanding.
+
+## 2026-11-30 — P1 combat ammunition consistency
+- Added a pure shot-preflight gate. Special-target line-of-sight checks now happen before ammunition, shot counters, tutorial progress, cooldown, recoil, muzzle flash, audio or haptic feedback are consumed.
+- A roulette target obstructed by cover now rejects the shot without spending a round.
+- Added deterministic tests for empty magazines, blocked special targets, clear special targets and ordinary shots.
+- Intermission reserve ammunition is capped by the capacity of each selected weapon. The transition toast reports the actual rounds granted for each equipped weapon instead of a misleading shared `+48`.
+- Added tests for full grants, partial grants, full reserves, per-weapon capacities and invalid values.
+- CI push run `46503093254` and PR run `46503104329` passed, including browser E2E smoke.
 
 ## 2026-11-30 — P0 runtime, desktop input and mission browser E2E
 - Moved logical game dimensions to `src/app/GameDimensions.ts` and touch-capability detection to `src/app/DeviceCapabilities.ts`, breaking the ESM cycle between Phaser scene registration and scene modules.
@@ -218,3 +274,16 @@
 - Enabled the existing parallax renderer for all three layers; retained the original carriage background as fallback.
 - No combat rules, enemy hitboxes, damage or mobile input behaviour changed.
 - PR #33 merged as `88ad60e23c1cccb8b7106011afa7e038550d4362`; PR CI, main CI and GitHub Pages deployment passed.
+
+## 2026-11-30 — Full-route browser E2E
+- Replaced the final-wave-only fixture with a deterministic browser route driver covering all 11 authored Casino waves, the real inter-sector transition, extraction and Results.
+- Production wave scheduling, transition animation, extraction and result routing remain under test; enemy defeats are controlled test input. This does not claim full weapon-combat simulation or physical Android validation.
+- Desktop, hybrid touch+mouse and Android-like touch profiles continue to verify first-shot input before the desktop route-flow scenario.
+- CI passed on head `f54aada74984c19765fa213991df72fc37d700b0`, push run [46512813776](https://github.com/nickkessart-blip/Shpy/actions/runs/46512813776). Typecheck, all 168 unit tests, lint, build and the full browser smoke passed.
+
+
+## 2026-12-01 — Player-driven combat regression
+- Browser smoke now aims and fires through real desktop mouse input at a live enemy and asserts that the shot registers as a hit and reduces enemy HP.
+- CI run [46524240024](https://github.com/nickkessart-blip/Shpy/actions/runs/46524240024) passed all checks, including the production build and expanded browser smoke.
+- The full 11-wave route remains fixture-driven for enemy defeats; physical Android QA is still pending.
+- Reload smoke timeout increased to 30 seconds for low-FPS CI stability; reload/ammo-transfer assertions were retained.
