@@ -1,5 +1,14 @@
 
 
+## 2026-11-30 — Wide-mobile control overlay
+- [x] Extend the DOM control overlay across the full game host instead of clipping it to the centered 16:9 Phaser canvas.
+- [x] Keep the game canvas and logical world coordinates unchanged; use the side gutters for physical touch controls on wide landscape phones.
+- [x] Add browser assertions that the overlay spans the host and the fire button reaches beyond the canvas edge when side gutters exist.
+- [x] CI passed on code/test head `bc1081887dc77a9cef72aaed87960949645ce781`, run [46521043191](https://github.com/nickkessart-blip/Shpy/actions/runs/46521043191).
+- [ ] Review mission screenshots for HUD balance and verify physical safe-area behavior on Android.
+- [ ] Add reload, pause/resume and player-driven mission completion browser coverage.
+
+
 ## 2026-11-30 — Ammo integrity and route regression coverage
 - [x] Add a browser regression that places cover on the actual muzzle-to-roulette-target ray and verifies a blocked shot has no ammo/stat/cooldown/activation side effects.
 - [x] Add an inter-sector integration regression that verifies pistol reserve ammunition is clamped to its own capacity (120) after the real transition.
