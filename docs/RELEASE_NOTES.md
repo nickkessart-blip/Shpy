@@ -1,11 +1,12 @@
 # SHPY — Release notes
 
-## 2026-11-30 — Final extraction phase (PR #49, code CI passed; PR CI pending)
+## 2026-11-30 — Final extraction phase (PR #49, CI passed)
 - The last combat wave now enters a dedicated extraction phase instead of jumping straight to Results.
 - The player-agent crosses the existing authored corridor toward a marked safe exit over six seconds; success rewards and Results are triggered after the exit sequence completes.
 - Added a Phaser-independent extraction state helper and deterministic unit tests for progress, completion, clamping, idle state and repeated completion.
 - This first slice is cinematic, not an interactive holdout/escort mechanic. No extra combat wave or unapproved gameplay objective was added.
 - Added a deterministic desktop browser fixture that enters the actual final-wave completion path, verifies the extraction phase, waits for the exit sequence and asserts the Results scene. This does not automate every earlier combat wave or the sector transition.
+- Full CI passed on code/test head `8e92c1a8f1af4a73b60245ef75ee25dcb0023e3d`: push run `46506947067` and PR run `46506958356`.
 - Full manual-play completion E2E and physical Android validation remain outstanding.
 
 ## 2026-11-30 — P1 combat ammunition consistency
