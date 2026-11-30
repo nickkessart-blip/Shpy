@@ -43,11 +43,11 @@ Older roadmap sections and numeric SHPY prototype phase labels are historical im
 
 - [x] Break the Phaser scene-registration ESM cycle: shared dimensions and touch capability detection are independent leaf modules; scene modules no longer import `GameConfig.ts`. CI enforces this boundary.
 - [x] Remove the viewport-size input heuristic; preserve native mouse input on touch-capable/hybrid devices; ignore non-primary mouse buttons and Phaser interactive UI hit targets.
-- [x] Add real Vite + Chromium startup smoke in CI for desktop 1280×720 and Android-like touch 915×412. Both reached the `Start` scene with no runtime/asset errors (push run `46500178072`, PR run `46500191910`). This is startup coverage, not a mission-playthrough test.
+- [x] Add headless Vite + Chromium end-to-end smoke in CI: desktop 1280×720 completes Start → HQ → Operations → Mission and fires once with mouse; hybrid touch-capable desktop keeps mouse fire while the mobile DOM controls are present; Android-like 915×412 navigates by touch and fires through the DOM button. All three profiles reach active Mission with exactly one shot and no page/console/resource errors (push run `46501430902`, PR run `46501444346`).
 - [ ] Fix wide mobile letterboxing: 915×412 currently renders the 16:9 game canvas at 732×412, leaving about 91px unused on each side. Any change must preserve HUD, aim, camera and hitbox coordinates.
-- [ ] Add browser E2E interaction tests: enter a new operation, aim/fire, reload, pause/resume and complete a mission.
-- [ ] Add a mission extraction phase and transactional rewards; avoid rewarding repeatable early-wave/death farming more than a successful operation.
-- [ ] Complete physical Android QA. Browser/CI results are not device validation.
+- [ ] Extend browser E2E to reload, pause/resume and full operation completion. The current smoke stops after the first shot.
+- [ ] Add an explicit mission extraction phase and define transactional/partial-failure rewards; avoid rewarding repeatable early-wave/death farming more than successful operation progress.
+- [ ] Complete physical Android QA. Browser/CI results use emulation, not a real device.
 
 ## Production order
 

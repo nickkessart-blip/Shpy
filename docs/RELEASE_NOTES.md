@@ -1,13 +1,18 @@
 # SHPY — Release notes
 
-## 2026-11-30 — P0 runtime, desktop input and browser startup repair
+## 2026-11-30 — P0 runtime, desktop input and mission browser E2E
 - Moved logical game dimensions to `src/app/GameDimensions.ts` and touch-capability detection to `src/app/DeviceCapabilities.ts`, breaking the ESM cycle between Phaser scene registration and scene modules.
 - Added a CI boundary check preventing scenes from importing `GameConfig.ts`.
-- Removed viewport-size-based mobile-mode detection. Desktop mouse input now remains available on touch-capable/hybrid devices; non-primary clicks and interactive Phaser UI hits do not fire; mission canvas cursor/context-menu state is cleaned up on shutdown.
+- Removed viewport-size-based mobile-mode detection. Desktop mouse input remains available on touch-capable/hybrid devices; non-primary clicks and interactive Phaser UI hits do not fire; mission canvas cursor/context-menu state is cleaned up on shutdown.
 - Added pure tests for mouse/touch event classification.
-- Added a Vite + Playwright/Chromium startup smoke for desktop 1280×720 and Android-like touch 915×412. Both reach the `Start` scene with no JavaScript, console or asset/network errors. CI push run `46500178072` and PR run `46500191910` pass.
-- Screenshot artifact: `shpy-browser-smoke` (Actions artifact ID `15417566225`). Visual review confirms the start screen appears on both profiles; the wide 915×412 mobile profile currently has a 732×412 16:9 canvas with roughly 91px side gutters on each side.
-- Browser smoke validates app startup through `Start`; it does not yet test mission input, extraction, physical Android multi-touch or device performance.
+- Added Vite + Playwright/Chromium E2E smoke that starts the actual app, navigates Start → HQ → Operations → Mission and verifies one shot:
+  - Desktop 1280×720 fires with mouse.
+  - Hybrid touch-capable 1280×720 shows mobile controls and still fires with mouse.
+  - Android-like touch 915×412 navigates by touch and fires using the on-screen button.
+- All three profiles reach active Mission with exactly one shot and no JavaScript, console or same-origin resource/network errors. Push run `46501430902` and PR run `46501444346` passed (typecheck, Vitest, ESLint, production build and browser E2E).
+- Six screenshots (start and mission per profile) are stored in Actions artifact `shpy-browser-smoke` (ID `15418091971`).
+- Visual review confirms 915×412 currently displays a 732×412 16:9 canvas with about 91px unused on either side. Responsive wide-screen layout is a separate task; camera, HUD and aim mapping must be tested together.
+- The smoke validates scene navigation and one shot. Reload, pause/resume, full mission result/extraction, physical Android multi-touch/orientation/audio/haptics and device performance remain unverified.
 
 ## 2026-11-25 — Combat visual recovery (first release)
 - Rebuilt the Casino main room and bar as detailed four-layer vector environments.
