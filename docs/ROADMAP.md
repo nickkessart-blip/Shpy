@@ -1,5 +1,15 @@
 
 
+## 2026-11-30 — Reload and pause/resume browser coverage
+- [x] Verify desktop R-key reload completes and transfers reserve ammo into the magazine.
+- [x] Verify Android-like touch reload button completes and transfers reserve ammo into the magazine.
+- [x] Verify desktop Escape pauses and resumes the mission.
+- [x] Verify mobile pause button pauses and resumes the mission.
+- [x] Expanded browser smoke passed CI run [46522445836](https://github.com/nickkessart-blip/Shpy/actions/runs/46522445836) on test head `2ebd1bcb802094811c1800cb76dbc7571b675676`.
+- [ ] Add player-driven combat completion E2E, separate from deterministic route orchestration fixture.
+- [ ] Validate reload/pause/resume on a physical Android device.
+
+
 ## 2026-11-30 — Wide-mobile control overlay
 - [x] Extend the DOM control overlay across the full game host instead of clipping it to the centered 16:9 Phaser canvas.
 - [x] Keep the game canvas and logical world coordinates unchanged; use the side gutters for physical touch controls on wide landscape phones.
