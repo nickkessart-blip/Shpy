@@ -1,3 +1,12 @@
+## 2026-12-01 — Player-driven first-wave clear regression
+
+- Extended desktop browser smoke from one player-driven kill to a complete first-wave clear using real mouse aiming and firing.
+- The test waits for the authored enemies to spawn, defeats both through the real input path and asserts two kill increments and `Defeated` states; it never edits enemy HP/state.
+- Verified production wave flow: wave index advances from 0 to 1, the second authored wave spawns, and the wave reward boundary grants exactly +60 XP and +$150.
+- CI run [46532956639](https://github.com/nickkessart-blip/Shpy/actions/runs/46532956639) passed atlas checks, import-boundary, TypeScript typecheck, all 168 unit tests, ESLint, production build and desktop/mobile browser smoke.
+- The full 11-wave Casino route test continues separately with fixture-controlled defeats for the remaining ten waves, and still reaches sector transition, extraction and Results. This is not a full player-driven mission clear.
+- Physical Android QA remains outstanding.
+
 ## 2026-12-01 — Player-driven enemy defeat browser regression
 
 - Expanded the desktop browser combat smoke to confirm a complete enemy defeat using real mouse aiming and firing, not a test-side HP/state override.
