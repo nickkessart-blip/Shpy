@@ -170,6 +170,39 @@ try {
       errors.push('Unexpected mobile control overlay state: ' + missionStart.mobileOverlay);
     }
 
+    if (profile.expectMobileOverlay) {
+      const controlLayout = await page.evaluate(() => {
+        const canvas = document.querySelector('#game canvas');
+        const host = canvas?.parentElement;
+        const overlay = document.querySelector('[data-shpy-mobile-controls]');
+        const fire = overlay?.querySelector('button[aria-label="ОГОНЬ"]');
+        if (!canvas || !host || !overlay || !fire) return null;
+        const canvasRect = canvas.getBoundingClientRect();
+        const hostRect = host.getBoundingClientRect();
+        const overlayRect = overlay.getBoundingClientRect();
+        const fireRect = fire.getBoundingClientRect();
+        return {
+          canvas: { left: canvasRect.left, right: canvasRect.right, width: canvasRect.width },
+          host: { left: hostRect.left, right: hostRect.right, width: hostRect.width },
+          overlay: { left: overlayRect.left, right: overlayRect.right, width: overlayRect.width },
+          fire: { left: fireRect.left, right: fireRect.right, width: fireRect.width },
+        };
+      });
+      if (!controlLayout) {
+        errors.push('Mobile control layout geometry could not be measured.');
+      } else {
+        if (Math.abs(controlLayout.overlay.left - controlLayout.host.left) > 1
+          || Math.abs(controlLayout.overlay.right - controlLayout.host.right) > 1) {
+          errors.push('Mobile controls do not span the full viewport host: ' + JSON.stringify(controlLayout));
+        }
+        if (controlLayout.host.width > controlLayout.canvas.width + 20
+          && controlLayout.fire.right <= controlLayout.canvas.right + 20) {
+          errors.push('Wide-mobile fire control remains trapped inside the 16:9 canvas: '
+            + JSON.stringify(controlLayout));
+        }
+      }
+    }
+
     if (profile.input === 'touch') {
       const fireButton = page.locator('[data-shpy-mobile-controls] button[aria-label="ОГОНЬ"]');
       await fireButton.waitFor({ state: 'visible', timeout: 10000 });
