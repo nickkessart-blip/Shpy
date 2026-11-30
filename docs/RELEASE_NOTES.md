@@ -1,3 +1,11 @@
+## 2026-12-01 — Player-driven enemy defeat browser regression
+
+- Expanded the desktop browser combat smoke to confirm a complete enemy defeat using real mouse aiming and firing, not a test-side HP/state override.
+- The regression asserts shot/hit counter increments, target HP reduction, kill-counter increment and transition to the target's `Defeated` state; it retries with bounded attempts and useful diagnostics.
+- CI run [46528956958](https://github.com/nickkessart-blip/Shpy/actions/runs/46528956958) passed atlas checks, import-boundary, TypeScript typecheck, all 168 unit tests, ESLint, production build and desktop/mobile browser smoke.
+- Reviewed the Android-like 915×412 screenshot: touch controls occupy the wide host side gutters, while the 16:9 game canvas remains centered. The screenshot still has the tutorial overlay active; this is not physical Android QA.
+- The 11-wave Casino route test remains separately fixture-driven for enemy defeats. This regression proves one real player-input kill, not player-driven wave progression or full mission completion.
+
 
 
 ## 2026-11-30 — Reload and pause/resume input regression tests
