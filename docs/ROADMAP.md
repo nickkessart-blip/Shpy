@@ -1,3 +1,15 @@
+## 2026-12-01 — Player-driven first-wave clear and reward boundary
+
+- [x] Wait for the first authored Casino wave to spawn before taking the player-driven test baseline.
+- [x] Defeat both first-wave enemies with real desktop mouse aim/fire input; no test-side HP/state mutation.
+- [x] Assert kill count increases by two and every first-wave enemy reaches `Defeated`.
+- [x] Assert production wave flow advances from wave index 0 to 1, spawns the second wave and awards exactly +60 XP / +$150.
+- [x] Continue the fixture-driven route test from wave 2; retain coverage for all remaining ten authored waves, sector transition, extraction and Results.
+- [x] CI passed on head `3f48cfcddb8f487b9332e631aba12b28f6b114e9`, run [46532956639](https://github.com/nickkessart-blip/Shpy/actions/runs/46532956639): atlas checks, import-boundary, typecheck, 168 unit tests, ESLint, production build and desktop/mobile browser smoke.
+- [ ] Add player-driven coverage for another combat slice (mixed enemy types / reload under pressure) without fixture-driven enemy defeats.
+- [ ] Review tutorial overlay/HUD visual balance and physical Android safe-area, multi-touch, orientation, audio, haptics and performance behavior.
+- [ ] Decompose `MissionScene.ts` in small, test-backed slices only.
+
 ## 2026-12-01 — Player-driven enemy defeat regression
 
 - [x] Extend desktop browser combat coverage from a single hit to a confirmed enemy kill using real mouse aim/fire input.
