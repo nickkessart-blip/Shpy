@@ -300,6 +300,12 @@ try {
     // the wave reward and spawn wave two. No enemy HP/state is edited by the test.
     let playerWaveClear = null;
     if (profile.name === 'desktop-1280x720') {
+      // The mission scene can enter its active phase before its first spawn timer fires.
+      await page.waitForFunction(() => {
+        const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
+        return mission?.phase === 'active' && mission.sceneIndex === 0
+          && mission.waveIndex === 0 && mission.enemies.length === 2;
+      }, null, { timeout: 15000 });
       const waveStart = await page.evaluate(() => {
         const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
         if (!mission || mission.phase !== 'active' || mission.sceneIndex !== 0 || mission.waveIndex !== 0) {
