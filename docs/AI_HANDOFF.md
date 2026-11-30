@@ -44,7 +44,14 @@ Do not start a new project. Do not silently change canon. Do not generate or edi
 - Documentation/handoff head `0d763df8c2924375777b82ea63c6644e3e832375` passed push run `46506199152` and PR run `46506207656`.
 - Browser final-wave fixture head `bc0a24e5de9b56b05ceb44c42534ba29fb7c6572` passed push run `46508543399` and PR run `46508556847`: typecheck, Vitest, ESLint, production build, three-profile first-shot smoke, then desktop final-wave fixture → extraction → Results. Extraction now uses a wall-clock deadline because Phaser clamps frame delta. The artifact is attached to Actions run `46508543399`.
 
-### Latest full-route browser E2E slice — 2026-11-30\n- Replaced the final-wave shortcut with a deterministic route driver covering all 11 authored Casino waves across both sectors.\n- The driver leaves production wave scheduling, wave awards, transition tweens, extraction timer and Results scene intact; it only marks spawned enemies defeated as deterministic test input.\n- Asserts both sectors, every wave and the inter-sector transition are visited before extraction completes and Results becomes active.\n- Desktop, hybrid touch+mouse and Android-like touch profiles still perform the first-shot smoke before the desktop full-route scenario.\n- This is route-flow integration coverage, not a full combat simulation or physical Android QA.\n\n### Remaining production blockers
+### Latest full-route browser E2E slice — 2026-11-30
+- Replaced the final-wave shortcut with a deterministic route driver covering all 11 authored Casino waves across both sectors.
+- The driver leaves production wave scheduling, wave awards, transition tweens, extraction timer and Results scene intact; it only marks spawned enemies defeated as deterministic test input.
+- Asserts both sectors, every wave and the inter-sector transition are visited before extraction completes and Results becomes active.
+- Desktop, hybrid touch+mouse and Android-like touch profiles still perform the first-shot smoke before the desktop full-route scenario.
+- This is route-flow integration coverage, not a full combat simulation or physical Android QA.
+
+### Remaining production blockers
 1. Browser smoke now drives every authored wave in both Casino sectors through the real wave-flow method, waits for the real inter-sector transition, then verifies extraction → Results. Enemy defeats are deterministic test input, not player-combat simulation; this proves route orchestration, not weapon balance or human play. Latest full-route E2E head `f54aada74984c19765fa213991df72fc37d700b0` passed CI run `46512813776`: atlas checks, import-boundary check, typecheck, 168 unit tests, lint, production build and browser smoke.
 2. Define and test run-reward transaction semantics for success, failure and abandon. Existing kill/wave rewards are persisted immediately; do not silently invent a failure rollback policy.
 3. Add end-to-end blocked-roulette verification and a multi-sector ammo-supply test with multiple equipped weapons.
@@ -66,7 +73,16 @@ Do not start a new project. Do not silently change canon. Do not generate or edi
 - The 1024×1536 RGBA 4×4 character atlas in Library was visually inspected but is not committed or runtime-loaded. It remains an explicit follow-up, not an integrated asset.
 - No new image generation used. Browser visual inspection and physical Android QA remain outstanding.
 
-## Latest completed visual slice — East Express layered carriage (2026-11-26)\n\n- PR #33 merged into `main` as `88ad60e23c1cccb8b7106011afa7e038550d4362`.\n- Added three transparent 1280×720 SVG overlays aligned to the committed carriage base: distant night city through windows, rain/reflections on glass, and foreground seat backs/trim.\n- Registered the three layers and enabled the same independent parallax path already used by Casino. Existing single-background fallback remains.\n- External research checked SpriteCanvas CC0, the Tiddybub CC0 2D collection and OpenGameArt CC0 background elements. No unsuitable fantasy/top-down pack was forced into the realistic rail-shooter art style.\n- No image-generation credits were used.\n- PR verification CI passed; main CI run `45707674614` passed; Pages deployment run `45707674764` passed. `prototype-build` contains the three compiled assets (`train-carriage-far`, `train-carriage-mid`, `train-carriage-near`). Browser visual inspection and physical Android QA remain unperformed.\n\n## Repository and Git state
+## Latest completed visual slice — East Express layered carriage (2026-11-26)
+
+- PR #33 merged into `main` as `88ad60e23c1cccb8b7106011afa7e038550d4362`.
+- Added three transparent 1280×720 SVG overlays aligned to the committed carriage base: distant night city through windows, rain/reflections on glass, and foreground seat backs/trim.
+- Registered the three layers and enabled the same independent parallax path already used by Casino. Existing single-background fallback remains.
+- External research checked SpriteCanvas CC0, the Tiddybub CC0 2D collection and OpenGameArt CC0 background elements. No unsuitable fantasy/top-down pack was forced into the realistic rail-shooter art style.
+- No image-generation credits were used.
+- PR verification CI passed; main CI run `45707674614` passed; Pages deployment run `45707674764` passed. `prototype-build` contains the three compiled assets (`train-carriage-far`, `train-carriage-mid`, `train-carriage-near`). Browser visual inspection and physical Android QA remain unperformed.
+
+## Repository and Git state
 
 - Repository: `nickkessart-blip/Shpy`; default branch: `main`.
 - Latest verified main commit at the start of this task: `a99476fe254e3c235dad5bb12de02fd0f2c0d56c`.
