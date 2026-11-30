@@ -271,3 +271,10 @@ Every completed, CI-validated implementation slice must be integrated into `main
 - [x] Keep in-flight shot outcomes deterministic; projectiles launched after destruction use the open lane.
 - [x] Add unit coverage for damage values by enemy archetype.
 - [ ] Tune cover survivability and relocation pressure on physical Android after visual playtesting.
+
+## 2026-12-01 — Player-driven combat hit regression
+- Added a desktop browser scenario using actual mouse aim/fire input against a live enemy. It checks clear aim feedback, waits for active phase and weapon cooldown, fires, then verifies shot count, hit count and enemy HP decrease.
+- CI run [46524240024](https://github.com/nickkessart-blip/Shpy/actions/runs/46524240024) passed atlas checks, import-boundary, typecheck, 168 unit tests, ESLint, production build and browser smoke on head `26eec5f1db42d6408c18d75f39558cf63a3099af`.
+- The 11-wave Casino route test remains deterministic fixture-driven for enemy defeats; it validates route orchestration, not a complete player combat run. Physical Android QA remains outstanding.
+- Reload browser wait is 30 seconds to tolerate frame-driven Phaser timers on very low-FPS CI runners; the ammo-transfer assertion remains mandatory.
+
