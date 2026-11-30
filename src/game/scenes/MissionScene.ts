@@ -2009,7 +2009,7 @@ export class MissionScene extends Phaser.Scene {
   }
 
   private openSettings(): void {
-    if (this.phase === 'finished' || this.phase === 'transition' || this.phase === 'extraction') return;
+    if (this.phase !== 'active' && this.phase !== 'paused') return;
     this.pauseOverlay?.destroy(true);
     this.pauseOverlay = undefined;
     this.phase = 'active';
@@ -2019,7 +2019,7 @@ export class MissionScene extends Phaser.Scene {
   }
 
   private togglePause(): void {
-    if (this.phase === 'finished' || this.phase === 'transition' || this.phase === 'extraction') return;
+    if (this.phase !== 'active' && this.phase !== 'paused') return;
     if (this.phase === 'paused') {
       this.phase = 'active';
       this.pauseOverlay?.destroy();
