@@ -420,11 +420,37 @@ try {
       // The final kill is already credited above. The next 60 XP / $150 must
       // therefore come from updateWaveFlow's actual wave-clear reward boundary.
       const rewardBaseline = { xp: clearedByPlayer.xp, dollars: clearedByPlayer.dollars };
-      await page.waitForFunction(() => {
-        const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
-        return mission?.sceneIndex === 0 && mission.waveIndex === 1
-          && mission.phase === 'active' && mission.enemies.length > 0;
-      }, null, { timeout: 30000 });
+      try {
+        await page.waitForFunction(() => {
+          const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
+          return mission?.sceneIndex === 0 && mission.waveIndex === 1
+            && mission.phase === 'active' && mission.enemies.length > 0;
+        }, null, { timeout: 30000 });
+      } catch (error) {
+        const diagnostic = await page.evaluate(() => {
+          const game = window.__SHPY_GAME__;
+          const mission = game?.scene.getScene('Mission');
+          return {
+            phase: mission?.phase ?? 'missing',
+            sceneIndex: mission?.sceneIndex ?? -1,
+            waveIndex: mission?.waveIndex ?? -1,
+            waveAwarded: mission?.waveAwarded ?? false,
+            spawnTimer: mission?.spawnTimer ?? -1,
+            kills: mission?.kills ?? -1,
+            shots: mission?.shots ?? -1,
+            hits: mission?.hits ?? -1,
+            hp: mission?.hp ?? -1,
+            enemies: mission?.enemies.map((enemy) => ({
+              type: enemy.type, state: enemy.state, hp: enemy.hp, deathElapsedMs: enemy.deathElapsedMs,
+            })) ?? [],
+            enemyProjectiles: mission?.enemyProjectiles.length ?? -1,
+            runningScenes: game ? game.scene.getScenes(true).map((scene) => scene.sys.settings.key) : [],
+            fps: game?.loop.actualFps ?? 0,
+          };
+        });
+        throw new Error(String(error) + '\\nPlayer-driven wave progression diagnostics: '
+          + JSON.stringify({ waveStart, clearedByPlayer, diagnostic }));
+      }
       playerWaveClear = await page.evaluate((baseline) => {
         const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
         return {
