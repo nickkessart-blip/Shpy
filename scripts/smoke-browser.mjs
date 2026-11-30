@@ -202,6 +202,57 @@ try {
       errors.push('Mission stopped running after the first shot.');
     }
 
+    if (profile.name === 'desktop-1280x720') {
+      // Regression: a roulette shot blocked by cover must have zero combat side effects.
+      const blockedRoulette = await page.evaluate(() => {
+        const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
+        if (!mission || mission.phase !== 'active') throw new Error('Mission unavailable for roulette regression.');
+        mission.shotCooldown = 0;
+        mission.reloading = 0;
+        mission.aim = { x: 640, y: 505 };
+        mission.updateWeaponRig();
+        mission.casinoRouletteActivated = false;
+        mission.coverStates.push({
+          id: 'e2e-roulette-blocker',
+          x: 630, y: 625, width: 20, height: 30,
+          hp: 220, maxHp: 220, stage: 'intact',
+        });
+        const before = {
+          magazine: mission.magazine,
+          reserve: mission.reserve,
+          shots: mission.shots,
+          shotCooldown: mission.shotCooldown,
+          rouletteActivated: mission.casinoRouletteActivated,
+        };
+        mission.shoot();
+        return {
+          before,
+          after: {
+            magazine: mission.magazine,
+            reserve: mission.reserve,
+            shots: mission.shots,
+            shotCooldown: mission.shotCooldown,
+            rouletteActivated: mission.casinoRouletteActivated,
+          },
+          target: mission.getCasinoRouletteTargetAtAim(),
+          muzzle: mission.getWeaponMuzzle(),
+        };
+      });
+      if (!blockedRoulette.target) errors.push('Roulette target was not under the test reticle.');
+      if (JSON.stringify(blockedRoulette.before) !== JSON.stringify(blockedRoulette.after)) {
+        errors.push('Blocked roulette shot changed ammo, shot count, cooldown or jackpot state: '
+          + JSON.stringify(blockedRoulette));
+      }
+      await page.evaluate(() => {
+        const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
+        if (mission) {
+          mission.coverStates = mission.coverStates.filter((cover) => cover.id !== 'e2e-roulette-blocker');
+          mission.aim = { x: 780, y: 350 };
+          mission.updateWeaponRig();
+        }
+      });
+    }
+
     await page.screenshot({ path: join(outputDir, profile.name + '-mission.png'), fullPage: true });
 
     let extraction = null;
