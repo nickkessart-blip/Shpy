@@ -1,3 +1,17 @@
+# Latest verified update — 2026-11-30 (reload and pause/resume E2E)
+
+- Latest test head: `2ebd1bcb802094811c1800cb76dbc7571b675676` on `fix/p1-combat-ammo-consistency-2026-11-30`.
+- Browser smoke now exercises reload through the actual R key on desktop and the DOM reload button on Android-like touch; it verifies the magazine gains rounds and reserve decreases. It also exercises Escape pause/resume on desktop and the mobile pause button on touch.
+- CI run [46522445836](https://github.com/nickkessart-blip/Shpy/actions/runs/46522445836) passed: atlas checks, import-boundary, typecheck, 168 unit tests, ESLint, production build and the expanded browser smoke.
+- The immediately preceding run [46521925011](https://github.com/nickkessart-blip/Shpy/actions/runs/46521925011) had a one-off 10-second desktop reload completion timeout. A diagnostic retry passed without gameplay-code changes. Keep an eye on reload timing if this test flakes again; do not mask it by deleting the assertion.
+- No production game code or balance values changed in this slice. Physical Android QA remains outstanding.
+
+## Next implementation order
+1. Add a player-driven browser mission-completion scenario that uses real combat inputs and verifies wave progression, failure/success boundaries. Keep it separate from the deterministic route driver that injects enemy defeats.
+2. Add mission E2E for pause/resume during combat and during reload, plus reload cancellation/weapon-switch boundaries if those are supported design behaviours.
+3. Perform physical Android QA for multi-touch, orientation, safe areas, audio, haptics and performance.
+4. Decompose `MissionScene.ts` gradually after those tests protect the affected seams.
+
 # Latest verified update — 2026-11-30 (wide-mobile control layout)
 
 - Latest code/test head: `bc1081887dc77a9cef72aaed87960949645ce781` on `fix/p1-combat-ammo-consistency-2026-11-30`; PR #49 remains stacked on PR #48 and neither is merged.
