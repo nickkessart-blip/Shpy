@@ -1,5 +1,5 @@
 # SHPY — AI handoff
-Updated: 2026-11-30 | Active task: P0 runtime import-cycle repair (PR #48)
+Updated: 2026-11-30 | Active task: P0 runtime graph and desktop input repair (PR #48)
 
 ## Mandatory reading order
 
@@ -22,13 +22,16 @@ Do not start a new project. Do not silently change canon. Do not generate or edi
 - Full external evidence package: `SHPY_AUDIT_2026-11-26/` and merged findings: `SHPY_AUDIT_2026-11-30/FINAL_AUDIT.md`, `FINAL_WORK_PLAN.md` in the audit PR #47.
 - Active code branch: `fix/p0-runtime-import-cycle-2026-11-30`.
 - Code PR: https://github.com/nickkessart-blip/Shpy/pull/48
-- First implementation commit: `dce04f1c11fe196660ce3dcb515271d6d7f1aa17`.
+- Runtime import graph commit: `dce04f1c11fe196660ce3dcb515271d6d7f1aa17`.
+- Desktop input repair commit: `84120e6a759733cfcee3395cad02ab7bcd58c346`.
 - Root cause: `GameConfig.ts` registers Phaser scenes while scene modules imported logical dimensions/touch detection back from `GameConfig.ts`. `MissionScene.ts` reads `GAME_WIDTH` at module evaluation time, exposing an ESM temporal-dead-zone risk.
 - Fix: dimensions now live in `src/app/GameDimensions.ts`; touch capability detection lives in `src/app/DeviceCapabilities.ts`; every scene imports these leaf modules directly. `GameConfig.ts` re-exports them for compatibility.
 - Added `scripts/verify-scene-import-boundary.mjs`, wired into CI and Pages verification, to prevent scenes importing the scene-registration module.
 - GitHub Actions push run `46498492452` passed: asset checks, scene import-boundary check, typecheck, Vitest, ESLint and production build. This is not a browser runtime smoke test.
-- Still unverified: actual Vite dev-server browser launch, desktop pointer behavior, touch/multitouch, physical Android, mission extraction and economy transaction flow.
-- Next: add a browser launch smoke; then fix desktop/mobile input classification and UI input isolation. Do not add more optional content until launch/control/complete-operation gates pass.
+- CI verification passed on the current code commit: PR run `46499183582` and push run `46499170418`. Both include scene import-boundary verification, typecheck, Vitest, ESLint, asset checks and production build.
+- Desktop input changes now remove the viewport-size device heuristic, route native mouse events independently from touch, ignore non-primary mouse buttons and interactive UI hit targets, suppress canvas context menus during missions, and restore canvas cursor/listeners on shutdown.
+- Still unverified: actual Vite dev-server browser launch/visual interaction, physical Android multi-touch, aim/fire coexistence, orientation/safe-area/audio/haptics, mission extraction and reward transaction flow.
+- Next: add a browser launch and interaction smoke; then implement a complete extraction-driven operation and transactional mission rewards. Do not add optional content until launch/control/complete-operation gates pass.
 
 ## Latest completed visual slice — enemy archetype silhouette pass (2026-11-26)
 

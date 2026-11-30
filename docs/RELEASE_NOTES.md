@@ -4,8 +4,10 @@
 - Moved logical game dimensions out of the Phaser scene-registration module into `src/app/GameDimensions.ts`.
 - Moved touch-capability detection into `src/app/DeviceCapabilities.ts`; its detection behavior is unchanged in this slice.
 - Updated every gameplay/menu scene to import the independent modules directly, removing the scene → GameConfig → scene dependency path.
-- Added a CI/Pages source-boundary check so scene modules cannot reintroduce imports from `GameConfig.ts`.
-- CI push run `46498492452` passed asset checks, import-boundary verification, typecheck, tests, lint and production build. A browser dev-server smoke and physical Android validation remain open.
+- Removed the viewport-size heuristic that incorrectly put small desktop windows into mobile control mode. Native mouse input remains available on touch-capable/hybrid devices.
+- Filtered right/middle mouse buttons and interactive Phaser UI hit targets from combat aim/fire; suppressed context-menu popups during the mission and restore the canvas cursor/listener state at scene shutdown.
+- Added focused tests for mouse/touch event classification and wired import-boundary verification into CI and Pages.
+- CI PR run `46499183582` and push run `46499170418` passed: asset checks, import-boundary verification, typecheck, Vitest, ESLint and production build. A browser dev-server smoke and physical Android validation remain open.
 
 ## 2026-11-25 — Combat visual recovery (first release)
 - Rebuilt the Casino main room and bar as detailed four-layer vector environments.
