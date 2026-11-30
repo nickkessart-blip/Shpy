@@ -300,7 +300,7 @@ try {
     if (profile.name === 'desktop-1280x720') {
       let playerShotConfirmed = false;
       for (let attempt = 0; attempt < 8 && !playerShotConfirmed; attempt += 1) {
-        const target = await page.waitForFunction(() => {
+        const targetHandle = await page.waitForFunction(() => {
           const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
           if (!mission || mission.phase !== 'active') return null;
           const candidate = mission.enemies.find((enemy) =>
@@ -317,6 +317,8 @@ try {
             uid: candidate.uid,
           };
         }, null, { timeout: 15000 });
+        const target = await targetHandle.jsonValue();
+        await targetHandle.dispose();
         await page.mouse.move(target.x, target.y);
         const aimState = await page.evaluate(() => {
           const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
