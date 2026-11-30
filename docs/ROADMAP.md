@@ -41,12 +41,12 @@ Older roadmap sections and numeric SHPY prototype phase labels are historical im
 
 ## P0 audit follow-up — 2026-11-30
 
-- [x] Break the Phaser scene-registration ESM cycle: shared dimensions and touch capability detection are now independent leaf modules; scene modules no longer import `GameConfig.ts`. CI enforces this boundary. Code PR #48; push CI run `46498492452` passed.
-- [x] Remove the viewport-size input heuristic; preserve mouse input on touch-capable/hybrid devices; filter non-primary mouse buttons and interactive UI clicks. Code PR #48; automated checks pass. Browser interaction and physical-device validation remain open.
-- [ ] Add a real browser smoke that runs the Vite dev server, observes Phaser startup and enters a mission. A successful production bundle alone is not runtime acceptance.
-- [ ] Separate touch overlay availability from primary pointer type and viewport size; preserve mouse input on 1280×720 desktop and hybrid touch laptops.
-- [ ] Ensure UI clicks, right-click and middle-click never move the combat reticle or fire.
-- [ ] Add mission extraction, transactional rewards and end-to-end mission tests.
+- [x] Break the Phaser scene-registration ESM cycle: shared dimensions and touch capability detection are independent leaf modules; scene modules no longer import `GameConfig.ts`. CI enforces this boundary.
+- [x] Remove the viewport-size input heuristic; preserve native mouse input on touch-capable/hybrid devices; ignore non-primary mouse buttons and Phaser interactive UI hit targets.
+- [x] Add real Vite + Chromium startup smoke in CI for desktop 1280×720 and Android-like touch 915×412. Both reached the `Start` scene with no runtime/asset errors (push run `46500178072`, PR run `46500191910`). This is startup coverage, not a mission-playthrough test.
+- [ ] Fix wide mobile letterboxing: 915×412 currently renders the 16:9 game canvas at 732×412, leaving about 91px unused on each side. Any change must preserve HUD, aim, camera and hitbox coordinates.
+- [ ] Add browser E2E interaction tests: enter a new operation, aim/fire, reload, pause/resume and complete a mission.
+- [ ] Add a mission extraction phase and transactional rewards; avoid rewarding repeatable early-wave/death farming more than a successful operation.
 - [ ] Complete physical Android QA. Browser/CI results are not device validation.
 
 ## Production order

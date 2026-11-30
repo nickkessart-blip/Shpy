@@ -1,13 +1,13 @@
 # SHPY — Release notes
 
-## 2026-11-30 — P0 runtime import graph repair
-- Moved logical game dimensions out of the Phaser scene-registration module into `src/app/GameDimensions.ts`.
-- Moved touch-capability detection into `src/app/DeviceCapabilities.ts`; its detection behavior is unchanged in this slice.
-- Updated every gameplay/menu scene to import the independent modules directly, removing the scene → GameConfig → scene dependency path.
-- Removed the viewport-size heuristic that incorrectly put small desktop windows into mobile control mode. Native mouse input remains available on touch-capable/hybrid devices.
-- Filtered right/middle mouse buttons and interactive Phaser UI hit targets from combat aim/fire; suppressed context-menu popups during the mission and restore the canvas cursor/listener state at scene shutdown.
-- Added focused tests for mouse/touch event classification and wired import-boundary verification into CI and Pages.
-- CI PR run `46499183582` and push run `46499170418` passed: asset checks, import-boundary verification, typecheck, Vitest, ESLint and production build. A browser dev-server smoke and physical Android validation remain open.
+## 2026-11-30 — P0 runtime, desktop input and browser startup repair
+- Moved logical game dimensions to `src/app/GameDimensions.ts` and touch-capability detection to `src/app/DeviceCapabilities.ts`, breaking the ESM cycle between Phaser scene registration and scene modules.
+- Added a CI boundary check preventing scenes from importing `GameConfig.ts`.
+- Removed viewport-size-based mobile-mode detection. Desktop mouse input now remains available on touch-capable/hybrid devices; non-primary clicks and interactive Phaser UI hits do not fire; mission canvas cursor/context-menu state is cleaned up on shutdown.
+- Added pure tests for mouse/touch event classification.
+- Added a Vite + Playwright/Chromium startup smoke for desktop 1280×720 and Android-like touch 915×412. Both reach the `Start` scene with no JavaScript, console or asset/network errors. CI push run `46500178072` and PR run `46500191910` pass.
+- Screenshot artifact: `shpy-browser-smoke` (Actions artifact ID `15417566225`). Visual review confirms the start screen appears on both profiles; the wide 915×412 mobile profile currently has a 732×412 16:9 canvas with roughly 91px side gutters on each side.
+- Browser smoke validates app startup through `Start`; it does not yet test mission input, extraction, physical Android multi-touch or device performance.
 
 ## 2026-11-25 — Combat visual recovery (first release)
 - Rebuilt the Casino main room and bar as detailed four-layer vector environments.

@@ -27,11 +27,13 @@ Do not start a new project. Do not silently change canon. Do not generate or edi
 - Root cause: `GameConfig.ts` registers Phaser scenes while scene modules imported logical dimensions/touch detection back from `GameConfig.ts`. `MissionScene.ts` reads `GAME_WIDTH` at module evaluation time, exposing an ESM temporal-dead-zone risk.
 - Fix: dimensions now live in `src/app/GameDimensions.ts`; touch capability detection lives in `src/app/DeviceCapabilities.ts`; every scene imports these leaf modules directly. `GameConfig.ts` re-exports them for compatibility.
 - Added `scripts/verify-scene-import-boundary.mjs`, wired into CI and Pages verification, to prevent scenes importing the scene-registration module.
-- GitHub Actions push run `46498492452` passed: asset checks, scene import-boundary check, typecheck, Vitest, ESLint and production build. This is not a browser runtime smoke test.
-- CI verification passed on the current code commit: PR run `46499183582` and push run `46499170418`. Both include scene import-boundary verification, typecheck, Vitest, ESLint, asset checks and production build.
-- Desktop input changes now remove the viewport-size device heuristic, route native mouse events independently from touch, ignore non-primary mouse buttons and interactive UI hit targets, suppress canvas context menus during missions, and restore canvas cursor/listeners on shutdown.
-- Still unverified: actual Vite dev-server browser launch/visual interaction, physical Android multi-touch, aim/fire coexistence, orientation/safe-area/audio/haptics, mission extraction and reward transaction flow.
-- Next: add a browser launch and interaction smoke; then implement a complete extraction-driven operation and transactional mission rewards. Do not add optional content until launch/control/complete-operation gates pass.
+- GitHub Actions verification on code commit `67ac79504dff4f2d9bfc2ec2732aa24fa40ca502`: push run `46500178072` and PR run `46500191910` both passed.
+- CI now installs pinned Playwright 1.65.1 and Chromium ephemerally (no runtime dependency or lockfile change), starts the Vite dev server and verifies Phaser boot in two headless profiles.
+- Browser smoke result: desktop viewport 1280×720 produced a 1280×720 canvas with active `Start` scene; Android-like touch viewport 915×412 produced a 732×412 canvas with active `Start` scene. Both had zero JavaScript/console/resource errors. Screenshots are in Actions artifact `shpy-browser-smoke` (artifact ID `15417566225`).
+- Visual review of the Android-like screenshot exposed a separate wide-screen layout issue: Scale.FIT leaves about 91px empty on each side at 915×412. Do not change scaling casually; camera, HUD and aim mapping must be redesigned/validated together.
+- Desktop input changes remove the viewport-size device heuristic, route native mouse events independently from touch, ignore non-primary mouse buttons and interactive UI hit targets, suppress canvas context menus during missions, and restore canvas cursor/listeners on shutdown.
+- Still unverified: clicking through a mission, actual combat input in a browser, real Android multi-touch/orientation/safe-area/audio/haptics, physical device performance, mission extraction and transactional reward flow. The smoke validates startup through the `Start` scene only.
+- Next: fix the full operation end-state (extraction) and define/implement transactional reward semantics. Then add mission E2E input checks. Do not add optional content until launch/control/complete-operation gates pass.
 
 ## Latest completed visual slice — enemy archetype silhouette pass (2026-11-26)
 
