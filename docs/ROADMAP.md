@@ -39,6 +39,15 @@ Older roadmap sections and numeric SHPY prototype phase labels are historical im
 - [x] Local audio, HUD feedback, muzzle/impact effects and enemy state atlas.
 - [ ] Do not treat the above as proof that the current visual design, balance, cover visuals, rail movement, enemy spacing, UX or mobile experience meet the new specification.
 
+## P0 audit follow-up — 2026-11-30
+
+- [x] Break the Phaser scene-registration ESM cycle: shared dimensions and touch capability detection are now independent leaf modules; scene modules no longer import `GameConfig.ts`. CI enforces this boundary. Code PR #48; push CI run `46498492452` passed.
+- [ ] Add a real browser smoke that runs the Vite dev server, observes Phaser startup and enters a mission. A successful production bundle alone is not runtime acceptance.
+- [ ] Separate touch overlay availability from primary pointer type and viewport size; preserve mouse input on 1280×720 desktop and hybrid touch laptops.
+- [ ] Ensure UI clicks, right-click and middle-click never move the combat reticle or fire.
+- [ ] Add mission extraction, transactional rewards and end-to-end mission tests.
+- [ ] Complete physical Android QA. Browser/CI results are not device validation.
+
 ## Production order
 
 ### P0 — Rebuild and validate combat foundation

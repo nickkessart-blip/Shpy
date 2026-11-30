@@ -1,5 +1,5 @@
 # SHPY — AI handoff
-Updated: 2026-11-26 | Active task: East Express layered art integration
+Updated: 2026-11-30 | Active task: P0 runtime import-cycle repair (PR #48)
 
 ## Mandatory reading order
 
@@ -15,6 +15,20 @@ Before any code or content task:
 9. Asset catalog/research and asset-pipeline skill before asset work.
 
 Do not start a new project. Do not silently change canon. Do not generate or edit images without the user's explicit request in the current turn.
+
+## Current audit and P0 repair status — 2026-11-30
+
+- Current `main` baseline audited: `719b8c88419b5373ad7bc91321fe1c7ee1509fe5`.
+- Full external evidence package: `SHPY_AUDIT_2026-11-26/` and merged findings: `SHPY_AUDIT_2026-11-30/FINAL_AUDIT.md`, `FINAL_WORK_PLAN.md` in the audit PR #47.
+- Active code branch: `fix/p0-runtime-import-cycle-2026-11-30`.
+- Code PR: https://github.com/nickkessart-blip/Shpy/pull/48
+- First implementation commit: `dce04f1c11fe196660ce3dcb515271d6d7f1aa17`.
+- Root cause: `GameConfig.ts` registers Phaser scenes while scene modules imported logical dimensions/touch detection back from `GameConfig.ts`. `MissionScene.ts` reads `GAME_WIDTH` at module evaluation time, exposing an ESM temporal-dead-zone risk.
+- Fix: dimensions now live in `src/app/GameDimensions.ts`; touch capability detection lives in `src/app/DeviceCapabilities.ts`; every scene imports these leaf modules directly. `GameConfig.ts` re-exports them for compatibility.
+- Added `scripts/verify-scene-import-boundary.mjs`, wired into CI and Pages verification, to prevent scenes importing the scene-registration module.
+- GitHub Actions push run `46498492452` passed: asset checks, scene import-boundary check, typecheck, Vitest, ESLint and production build. This is not a browser runtime smoke test.
+- Still unverified: actual Vite dev-server browser launch, desktop pointer behavior, touch/multitouch, physical Android, mission extraction and economy transaction flow.
+- Next: add a browser launch smoke; then fix desktop/mobile input classification and UI input isolation. Do not add more optional content until launch/control/complete-operation gates pass.
 
 ## Latest completed visual slice — enemy archetype silhouette pass (2026-11-26)
 

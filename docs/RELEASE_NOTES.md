@@ -1,5 +1,12 @@
 # SHPY — Release notes
 
+## 2026-11-30 — P0 runtime import graph repair
+- Moved logical game dimensions out of the Phaser scene-registration module into `src/app/GameDimensions.ts`.
+- Moved touch-capability detection into `src/app/DeviceCapabilities.ts`; its detection behavior is unchanged in this slice.
+- Updated every gameplay/menu scene to import the independent modules directly, removing the scene → GameConfig → scene dependency path.
+- Added a CI/Pages source-boundary check so scene modules cannot reintroduce imports from `GameConfig.ts`.
+- CI push run `46498492452` passed asset checks, import-boundary verification, typecheck, tests, lint and production build. A browser dev-server smoke and physical Android validation remain open.
+
 ## 2026-11-25 — Combat visual recovery (first release)
 - Rebuilt the Casino main room and bar as detailed four-layer vector environments.
 - First-person combat uses the individual 720×1240 rasterized SVG weapon illustrations instead of enlarging the low-resolution weapon atlas.
