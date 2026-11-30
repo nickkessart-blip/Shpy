@@ -1,3 +1,17 @@
+# Latest verified update — 2026-11-30 (wide-mobile control layout)
+
+- Latest code/test head: `bc1081887dc77a9cef72aaed87960949645ce781` on `fix/p1-combat-ammo-consistency-2026-11-30`; PR #49 remains stacked on PR #48 and neither is merged.
+- CI run [46521043191](https://github.com/nickkessart-blip/Shpy/actions/runs/46521043191) passed: atlas checks, import-boundary, typecheck, 168 unit tests, ESLint, production build and browser smoke.
+- `MissionScene.layoutMobileControls()` now sizes/positions the DOM control overlay against the full `#game` host rather than the narrower Phaser canvas. This lets aim/fire/utility controls occupy the landscape side gutters on wide phones while leaving the 16:9 game canvas, world coordinates, camera and hitboxes unchanged.
+- Browser smoke now asserts the overlay spans the host and, when the host is wider than the canvas, the fire button reaches into the right gutter. Desktop, hybrid touch+mouse and Android-like touch first-shot smoke passed.
+- This is a control-layout fix, not a complete responsive HUD redesign. Inspect the uploaded `shpy-browser-smoke` artifact for screenshots. Physical Android safe-area, multi-touch, orientation, audio, haptics and performance QA remain outstanding.
+
+## Next implementation order
+1. Review the new Android-like mission screenshot and refine HUD/side-gutter visual balance without changing gameplay coordinates.
+2. Add mission browser coverage for reload, pause/resume and player-driven mission completion.
+3. Perform physical Android QA for multi-touch, orientation, safe areas, audio, haptics and performance.
+4. Only after tests cover the affected seams, split `MissionScene.ts` into focused systems incrementally. Avoid wholesale rewrite.
+
 # Latest verified update — 2026-11-30 (after full-route regressions)
 
 - Active branch: `fix/p1-combat-ammo-consistency-2026-11-30`; PR #49 remains open and stacked on PR #48. PR #48 must merge before #49. Neither PR was merged at this verification point; do not assume main or GitHub Pages contains this work.
