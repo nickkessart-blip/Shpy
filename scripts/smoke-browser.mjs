@@ -203,8 +203,58 @@ try {
     }
 
     await page.screenshot({ path: join(outputDir, profile.name + '-mission.png'), fullPage: true });
+
+    let extraction = null;
+    if (profile.name === 'desktop-1280x720') {
+      // Deterministic final-wave fixture: exercise the real scene transition and
+      // extraction timer without spending minutes automating every combat input.
+      await page.evaluate(() => {
+        const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
+        if (!mission) throw new Error('Mission scene unavailable for extraction fixture.');
+        const finalSceneIndex = mission.missionScenes.length - 1;
+        mission.loadMissionScene(finalSceneIndex);
+        mission.waveIndex = mission.sceneDef.waves.length - 1;
+        mission.spawnWave();
+        for (const enemy of mission.enemies) {
+          enemy.state = 'Defeated';
+          enemy.deathElapsedMs = 600;
+        }
+        mission.enemyProjectiles = [];
+        mission.updateWaveFlow(16);
+      });
+      await page.waitForFunction(() => {
+        const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
+        return mission?.phase === 'extraction' && mission.extractionState === 'active';
+      }, null, { timeout: 5000 });
+      await page.screenshot({ path: join(outputDir, profile.name + '-extraction.png'), fullPage: true });
+      await page.waitForFunction(() => {
+        const game = window.__SHPY_GAME__;
+        const mission = game?.scene.getScene('Mission');
+        const resultsScene = game?.scene.getScene('Results');
+        return mission?.phase === 'finished'
+          && mission.extractionState === 'complete'
+          && game?.scene.getScenes(true).some((scene) => scene.sys.settings.key === 'Results')
+          && resultsScene?.children.getAll().some((child) =>
+            typeof child.text === 'string' && child.text.includes('ОПЕРАЦИЯ ЗАВЕРШЕНА'));
+      }, null, { timeout: 12000 });
+      extraction = await page.evaluate(() => {
+        const game = window.__SHPY_GAME__;
+        const mission = game?.scene.getScene('Mission');
+        return {
+          phase: mission?.phase ?? 'unknown',
+          state: mission?.extractionState ?? 'unknown',
+          resultSent: mission?.resultSent ?? false,
+          runningScenes: game ? game.scene.getScenes(true).map((scene) => scene.sys.settings.key) : [],
+        };
+      });
+      if (extraction.state !== 'complete' || !extraction.resultSent || !extraction.runningScenes.includes('Results')) {
+        errors.push('Final extraction did not reach Results exactly as expected: ' + JSON.stringify(extraction));
+      }
+      await page.screenshot({ path: join(outputDir, profile.name + '-results.png'), fullPage: true });
+    }
+
     await context.close();
-    results.push({ profile: profile.name, start: startState, missionStart, missionEnd, errors });
+    results.push({ profile: profile.name, start: startState, missionStart, missionEnd, extraction, errors });
 
     if (errors.length > 0) {
       throw new Error(profile.name + ' failed:\n' + errors.join('\n'));

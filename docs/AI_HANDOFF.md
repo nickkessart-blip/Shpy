@@ -40,10 +40,11 @@ Do not start a new project. Do not silently change canon. Do not generate or edi
 - Special-target shot checks run before magazine decrement, shot statistics, tutorial advancement, cooldown, recoil, muzzle flash, sound or haptic feedback. A roulette target blocked by cover does not consume ammunition.
 - Intermission reserve grants clamp to each selected weapon's own `reserveAmmo` capacity. The toast reports the actual rounds added per weapon instead of a misleading shared `+48`.
 - Ammo-only head `c5804a25bfa42b478f19a29af89be6c493a94802` passed push run `46503093254` and PR run `46503104329`.
-- Extraction code head `0ba045143c443485a17ec7ed218a2312544867f5` passed full push CI run `46505425336`: atlas checks, import-boundary check, typecheck, unit tests, ESLint, production build and three-profile Chromium smoke. Matching PR run `46505437872` must also pass before declaring the PR fully green.
+- Extraction code head `0ba045143c443485a17ec7ed218a2312544867f5` passed full push CI run `46505425336` and PR run `46505437872`: atlas checks, import-boundary check, typecheck, unit tests, ESLint, production build and three-profile Chromium smoke.
+- Documentation/handoff head `0d763df8c2924375777b82ea63c6644e3e832375` passed push run `46506199152` and PR run `46506207656`.
 
 ### Remaining production blockers
-1. Add a full browser scenario from mission launch through last wave, extraction and Results; current browser smoke stops after the first shot.
+1. Browser smoke now adds a deterministic final-wave fixture → extraction → Results check on desktop, after the three device profiles pass their first-shot test. It does not yet play every preceding wave or the inter-sector transition; add that full manual-play integration scenario.
 2. Define and test run-reward transaction semantics for success, failure and abandon. Existing kill/wave rewards are persisted immediately; do not silently invent a failure rollback policy.
 3. Add end-to-end blocked-roulette verification and a multi-sector ammo-supply test with multiple equipped weapons.
 4. Fix wide-mobile letterboxing without breaking HUD, camera, aim and hitboxes.

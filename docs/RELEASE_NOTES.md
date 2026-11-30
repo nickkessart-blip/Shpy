@@ -5,7 +5,8 @@
 - The player-agent crosses the existing authored corridor toward a marked safe exit over six seconds; success rewards and Results are triggered after the exit sequence completes.
 - Added a Phaser-independent extraction state helper and deterministic unit tests for progress, completion, clamping, idle state and repeated completion.
 - This first slice is cinematic, not an interactive holdout/escort mechanic. No extra combat wave or unapproved gameplay objective was added.
-- Full browser completion E2E and physical Android validation remain outstanding.
+- Added a deterministic desktop browser fixture that enters the actual final-wave completion path, verifies the extraction phase, waits for the exit sequence and asserts the Results scene. This does not automate every earlier combat wave or the sector transition.
+- Full manual-play completion E2E and physical Android validation remain outstanding.
 
 ## 2026-11-30 — P1 combat ammunition consistency
 - Added a pure shot-preflight gate. Special-target line-of-sight checks now happen before ammunition, shot counters, tutorial progress, cooldown, recoil, muzzle flash, audio or haptic feedback are consumed.
