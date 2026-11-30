@@ -1,3 +1,18 @@
+# Latest verified update — 2026-12-01 (player-driven combat hit regression)
+
+- Latest code/test head: `26eec5f1db42d6408c18d75f39558cf63a3099af` on `fix/p1-combat-ammo-consistency-2026-11-30`; PR #49 remains open and stacked on PR #48. PR #48 must merge first. Neither PR is merged; do not assume these changes are on `main` or GitHub Pages.
+- CI run [46524240024](https://github.com/nickkessart-blip/Shpy/actions/runs/46524240024) passed all required jobs: atlas integrity, scene/config import boundary, TypeScript typecheck, 168 unit tests, ESLint, production build and browser smoke.
+- Added a desktop player-input combat regression to `scripts/smoke-browser.mjs`: it selects a live enemy, aims the actual browser mouse at its canvas position, confirms clear aim feedback, waits for active phase/no reload/weapon cooldown, clicks the real fire input, then asserts shot count and hit count increase and the enemy's HP decreases. It retries up to eight times and reports enemy/shot diagnostics on failure.
+- This is evidence of one real player-driven hit, not a fully player-driven mission clear. The 11-wave Casino route test still uses deterministic fixture input to defeat enemies while exercising production wave scheduling, awards, sector transition, extraction and Results.
+- Reload smoke now allows up to 30 seconds for completion because the CI browser runner can run at very low FPS (a prior diagnostic observed about 7.6 FPS) and Phaser's reload timer is frame-driven. Keep the ammo-transfer assertion; do not hide regressions by removing it.
+- No production gameplay code, balance, reward semantics or save schema changed in this slice. Physical Android QA remains outstanding.
+
+## Next implementation order
+1. Extend player-driven combat coverage from a single confirmed hit to a small, reliable sequence: repeated shots, reload under realistic input and at least one enemy defeat, without replacing the deterministic route driver.
+2. Add player-driven wave progression only if it can be made deterministic without bypassing combat; keep fixture-driven route orchestration clearly labelled.
+3. Review the latest browser smoke screenshots and run physical Android QA for multi-touch, orientation, safe areas, audio, haptics and performance.
+4. Decompose `MissionScene.ts` incrementally after the input/combat seams have regression coverage.
+
 # Latest verified update — 2026-11-30 (reload and pause/resume E2E)
 
 - Latest test head: `2ebd1bcb802094811c1800cb76dbc7571b675676` on `fix/p1-combat-ammo-consistency-2026-11-30`.
