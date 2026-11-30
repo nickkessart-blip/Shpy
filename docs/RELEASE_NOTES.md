@@ -1,3 +1,10 @@
+
+
+## 2026-11-30 — Combat/ammo browser regression follow-up
+- Added a browser regression that dynamically places cover between the weapon muzzle and the roulette target, then verifies a blocked shot does not consume ammunition, increment shot statistics, start cooldown or activate the wheel.
+- Added an inter-sector browser integration check that verifies the pistol reserve is clamped to its own capacity after the real sector transition.
+- CI passed on code/test head `20b8838106087170f110ed37865b2f86427dd165`, run [46519536428](https://github.com/nickkessart-blip/Shpy/actions/runs/46519536428): atlas integrity, import-boundary, typecheck, 168 unit tests, ESLint, production build and browser smoke.
+- This evidence is browser automation only. Physical Android QA and full player-driven combat simulation remain outstanding.
 # SHPY — Release notes
 
 ## 2026-11-30 — Final extraction phase (PR #49, CI passed)
