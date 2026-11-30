@@ -338,7 +338,7 @@ try {
           return { hits: mission?.hits ?? -1, hp: enemy?.hp ?? 0, shots: mission?.shots ?? -1 };
         }, target.uid);
         await page.mouse.click(target.x, target.y);
-        await page.waitForFunction(({ uid, previousShots }) => {
+        await page.waitForFunction(({ previousShots }) => {
           const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
           return (mission?.shots ?? 0) > previousShots
             || mission?.phase !== 'active';
