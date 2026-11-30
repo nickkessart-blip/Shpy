@@ -110,11 +110,6 @@ try {
       if (profile.input === 'touch') await page.touchscreen.tap(screenX, screenY);
       else await page.mouse.click(screenX, screenY);
     };
-    const runningScenes = () => page.evaluate(() => {
-      const game = window.__SHPY_GAME__;
-      return game ? game.scene.getScenes(true).map((scene) => scene.sys.settings.key) : [];
-    });
-
     await page.goto(origin, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#game canvas', { timeout: 30000 });
     await waitForScene('Start');
