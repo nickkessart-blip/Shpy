@@ -339,8 +339,23 @@ try {
       await page.keyboard.press('r');
       await page.waitForFunction(() => window.__SHPY_GAME__?.scene.getScene('Mission')?.reloading > 0,
         null, { timeout: 5000 });
-      await page.waitForFunction(() => window.__SHPY_GAME__?.scene.getScene('Mission')?.reloading === 0,
-        null, { timeout: 10000 });
+      try {
+        await page.waitForFunction(() => window.__SHPY_GAME__?.scene.getScene('Mission')?.reloading === 0,
+          null, { timeout: 10000 });
+      } catch {
+        const stalledReload = await page.evaluate(() => {
+          const game = window.__SHPY_GAME__;
+          const mission = game?.scene.getScene('Mission');
+          return {
+            phase: mission?.phase ?? 'missing',
+            reloading: mission?.reloading ?? -1,
+            runningScenes: game ? game.scene.getScenes(true).map((scene) => scene.sys.settings.key) : [],
+            fps: game?.loop.actualFps ?? 0,
+            visibility: document.visibilityState,
+          };
+        });
+        throw new Error('Desktop reload timer did not settle: ' + JSON.stringify(stalledReload));
+      }
       const afterReload = await page.evaluate(() => {
         const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
         return { magazine: mission?.magazine ?? -1, reserve: mission?.reserve ?? -1 };
