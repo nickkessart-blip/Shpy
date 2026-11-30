@@ -53,7 +53,7 @@ Do not start a new project. Do not silently change canon. Do not generate or edi
 
 ### Remaining production blockers
 1. Browser smoke now drives every authored wave in both Casino sectors through the real wave-flow method, waits for the real inter-sector transition, then verifies extraction → Results. Enemy defeats are deterministic test input, not player-combat simulation; this proves route orchestration, not weapon balance or human play. Latest full-route E2E head `f54aada74984c19765fa213991df72fc37d700b0` passed CI run `46512813776`: atlas checks, import-boundary check, typecheck, 168 unit tests, lint, production build and browser smoke.
-2. Define and test run-reward transaction semantics for success, failure and abandon. Existing kill/wave rewards are persisted immediately; do not silently invent a failure rollback policy.
+2. Reward persistence was audited in `docs/REWARD_FLOW_AUDIT.md`: kill/wave rewards are committed immediately and survive failure; the mission bonus is success-only; no explicit abandon action exists. This is observed behavior, not a new user-approved economy rule. Do not change it until abandon/failure policy is decided.
 3. Add end-to-end blocked-roulette verification and a multi-sector ammo-supply test with multiple equipped weapons.
 4. Fix wide-mobile letterboxing without breaking HUD, camera, aim and hitboxes.
 5. Complete physical Android QA (multi-touch, orientation, safe areas, audio, haptics and performance).
