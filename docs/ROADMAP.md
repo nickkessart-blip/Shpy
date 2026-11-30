@@ -1,3 +1,14 @@
+
+
+## 2026-11-30 — Ammo integrity and route regression coverage
+- [x] Add a browser regression that places cover on the actual muzzle-to-roulette-target ray and verifies a blocked shot has no ammo/stat/cooldown/activation side effects.
+- [x] Add an inter-sector integration regression that verifies pistol reserve ammunition is clamped to its own capacity (120) after the real transition.
+- [x] Re-run atlas checks, import-boundary, typecheck, 168 unit tests, lint, production build and desktop/mobile browser smoke.
+- [x] CI passed on code/test head `20b8838106087170f110ed37865b2f86427dd165`, run [46519536428](https://github.com/nickkessart-blip/Shpy/actions/runs/46519536428).
+- [ ] Audit wide-mobile responsive layout and safe-area handling with browser screenshots; preserve desktop and hybrid input.
+- [ ] Add mission browser coverage for reload, pause/resume and player-driven mission completion.
+- [ ] Perform physical Android QA; browser emulation is not a substitute.
+- [ ] Decompose `MissionScene.ts` only in small, test-backed slices.
 # SHPY — ROADMAP
 Rebased 2026-11-25 | Approved product direction: see [GAME_BIBLE.md](GAME_BIBLE.md).
 
