@@ -295,6 +295,68 @@ try {
       });
     }
 
+    // Exercise reload and pause/resume through the actual input bindings.
+    if (profile.input === 'touch') {
+      const reloadButton = page.locator('[data-shpy-mobile-controls] button[aria-label="ЗАРЯД"]');
+      const beforeReload = await page.evaluate(() => {
+        const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
+        return { magazine: mission?.magazine ?? -1, reserve: mission?.reserve ?? -1 };
+      });
+      const reloadBox = await reloadButton.boundingBox();
+      if (!reloadBox) throw new Error('Mobile reload button has no browser bounding box.');
+      await page.touchscreen.tap(reloadBox.x + reloadBox.width / 2, reloadBox.y + reloadBox.height / 2);
+      await page.waitForFunction(() => {
+        const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
+        return mission?.reloading > 0;
+      }, null, { timeout: 5000 });
+      await page.waitForFunction(() => {
+        const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
+        return mission?.reloading === 0;
+      }, null, { timeout: 10000 });
+      const afterReload = await page.evaluate(() => {
+        const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
+        return { magazine: mission?.magazine ?? -1, reserve: mission?.reserve ?? -1 };
+      });
+      if (afterReload.magazine <= beforeReload.magazine || afterReload.reserve >= beforeReload.reserve) {
+        errors.push('Mobile reload did not transfer reserve ammo into the magazine: '
+          + JSON.stringify({ beforeReload, afterReload }));
+      }
+
+      const pauseButton = page.locator('[data-shpy-mobile-controls] button[aria-label="ПАУЗА"]');
+      const pauseBox = await pauseButton.boundingBox();
+      if (!pauseBox) throw new Error('Mobile pause button has no browser bounding box.');
+      await page.touchscreen.tap(pauseBox.x + pauseBox.width / 2, pauseBox.y + pauseBox.height / 2);
+      await page.waitForFunction(() => window.__SHPY_GAME__?.scene.getScene('Mission')?.phase === 'paused',
+        null, { timeout: 5000 });
+      await page.touchscreen.tap(pauseBox.x + pauseBox.width / 2, pauseBox.y + pauseBox.height / 2);
+      await page.waitForFunction(() => window.__SHPY_GAME__?.scene.getScene('Mission')?.phase === 'active',
+        null, { timeout: 5000 });
+    } else if (profile.name === 'desktop-1280x720') {
+      const beforeReload = await page.evaluate(() => {
+        const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
+        return { magazine: mission?.magazine ?? -1, reserve: mission?.reserve ?? -1 };
+      });
+      await page.keyboard.press('r');
+      await page.waitForFunction(() => window.__SHPY_GAME__?.scene.getScene('Mission')?.reloading > 0,
+        null, { timeout: 5000 });
+      await page.waitForFunction(() => window.__SHPY_GAME__?.scene.getScene('Mission')?.reloading === 0,
+        null, { timeout: 10000 });
+      const afterReload = await page.evaluate(() => {
+        const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
+        return { magazine: mission?.magazine ?? -1, reserve: mission?.reserve ?? -1 };
+      });
+      if (afterReload.magazine <= beforeReload.magazine || afterReload.reserve >= beforeReload.reserve) {
+        errors.push('Desktop R key did not transfer reserve ammo into the magazine: '
+          + JSON.stringify({ beforeReload, afterReload }));
+      }
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => window.__SHPY_GAME__?.scene.getScene('Mission')?.phase === 'paused',
+        null, { timeout: 5000 });
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => window.__SHPY_GAME__?.scene.getScene('Mission')?.phase === 'active',
+        null, { timeout: 5000 });
+    }
+
     await page.screenshot({ path: join(outputDir, profile.name + '-mission.png'), fullPage: true });
 
     let extraction = null;
