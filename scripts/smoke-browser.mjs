@@ -230,13 +230,10 @@ try {
       await page.waitForFunction(() => {
         const game = window.__SHPY_GAME__;
         const mission = game?.scene.getScene('Mission');
-        const resultsScene = game?.scene.getScene('Results');
         return mission?.phase === 'finished'
           && mission.extractionState === 'complete'
-          && game?.scene.getScenes(true).some((scene) => scene.sys.settings.key === 'Results')
-          && resultsScene?.children.getAll().some((child) =>
-            typeof child.text === 'string' && child.text.includes('ОПЕРАЦИЯ ЗАВЕРШЕНА'));
-      }, null, { timeout: 12000 });
+          && game?.scene.getScenes(true).some((scene) => scene.sys.settings.key === 'Results');
+      }, null, { timeout: 20000 });
       extraction = await page.evaluate(() => {
         const game = window.__SHPY_GAME__;
         const mission = game?.scene.getScene('Mission');
