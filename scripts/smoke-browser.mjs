@@ -227,13 +227,28 @@ try {
         return mission?.phase === 'extraction' && mission.extractionState === 'active';
       }, null, { timeout: 5000 });
       await page.screenshot({ path: join(outputDir, profile.name + '-extraction.png'), fullPage: true });
-      await page.waitForFunction(() => {
-        const game = window.__SHPY_GAME__;
-        const mission = game?.scene.getScene('Mission');
-        return mission?.phase === 'finished'
-          && mission.extractionState === 'complete'
-          && game?.scene.getScenes(true).some((scene) => scene.sys.settings.key === 'Results');
-      }, null, { timeout: 20000 });
+      try {
+        await page.waitForFunction(() => {
+          const game = window.__SHPY_GAME__;
+          const mission = game?.scene.getScene('Mission');
+          return mission?.phase === 'finished'
+            && mission.extractionState === 'complete'
+            && game?.scene.getScenes(true).some((scene) => scene.sys.settings.key === 'Results');
+        }, null, { timeout: 20000 });
+      } catch (error) {
+        const diagnostic = await page.evaluate(() => {
+          const game = window.__SHPY_GAME__;
+          const mission = game?.scene.getScene('Mission');
+          return {
+            phase: mission?.phase ?? 'missing',
+            extractionState: mission?.extractionState ?? 'missing',
+            remainingMs: mission?.extractionRemainingMs ?? -1,
+            resultSent: mission?.resultSent ?? false,
+            runningScenes: game ? game.scene.getScenes(true).map((scene) => scene.sys.settings.key) : [],
+          };
+        });
+        throw new Error(String(error) + '\\nExtraction diagnostics: ' + JSON.stringify(diagnostic));
+      }
       extraction = await page.evaluate(() => {
         const game = window.__SHPY_GAME__;
         const mission = game?.scene.getScene('Mission');
