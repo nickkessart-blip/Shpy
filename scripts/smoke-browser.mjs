@@ -328,14 +328,29 @@ try {
           await page.waitForTimeout(250);
           continue;
         }
+        await page.waitForFunction(() => {
+          const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
+          return mission?.phase === 'active' && mission.reloading === 0 && mission.shotCooldown <= 0;
+        }, null, { timeout: 30000 });
+        const beforeShot = await page.evaluate((uid) => {
+          const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
+          const enemy = mission?.enemies.find((entry) => entry.uid === uid);
+          return { hits: mission?.hits ?? -1, hp: enemy?.hp ?? 0, shots: mission?.shots ?? -1 };
+        }, target.uid);
         await page.mouse.click(target.x, target.y);
-        await page.waitForTimeout(180);
+        await page.waitForFunction(({ uid, previousShots }) => {
+          const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
+          return (mission?.shots ?? 0) > previousShots
+            || mission?.phase !== 'active';
+        }, { uid: target.uid, previousShots: beforeShot.shots }, { timeout: 10000 });
         const afterShot = await page.evaluate((uid) => {
           const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
           const enemy = mission?.enemies.find((entry) => entry.uid === uid);
           return { hits: mission?.hits ?? -1, hp: enemy?.hp ?? 0, shots: mission?.shots ?? -1 };
         }, target.uid);
-        playerShotConfirmed = afterShot.hits > target.hits && afterShot.hp < target.hp;
+        playerShotConfirmed = afterShot.shots > beforeShot.shots
+          && afterShot.hits > beforeShot.hits
+          && afterShot.hp < beforeShot.hp;
       }
       if (!playerShotConfirmed) {
         const combatState = await page.evaluate(() => {
