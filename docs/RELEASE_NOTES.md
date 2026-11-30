@@ -1,5 +1,13 @@
 
 
+## 2026-11-30 — Wide-mobile touch controls
+- Extended the DOM touch-control layer to the full landscape viewport host, including side gutters outside the centered 16:9 game canvas.
+- Kept Phaser canvas scaling, logical world coordinates, camera and combat hitboxes unchanged; the change only repositions the physical touch-control layer.
+- Added Playwright assertions for full-host overlay bounds and fire-button placement beyond the canvas edge on wide mobile viewports.
+- CI passed on code/test head `bc1081887dc77a9cef72aaed87960949645ce781`, run [46521043191](https://github.com/nickkessart-blip/Shpy/actions/runs/46521043191).
+- Browser emulation is not physical Android QA; safe-area, multi-touch, orientation, audio, haptics and performance still need device testing.
+
+
 ## 2026-11-30 — Combat/ammo browser regression follow-up
 - Added a browser regression that dynamically places cover between the weapon muzzle and the roulette target, then verifies a blocked shot does not consume ammunition, increment shot statistics, start cooldown or activate the wheel.
 - Added an inter-sector browser integration check that verifies the pistol reserve is clamped to its own capacity after the real sector transition.
