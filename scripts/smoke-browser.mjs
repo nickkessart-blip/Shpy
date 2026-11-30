@@ -212,9 +212,17 @@ try {
         mission.aim = { x: 640, y: 505 };
         mission.updateWeaponRig();
         mission.casinoRouletteActivated = false;
+        const targetRect = mission.getCasinoRouletteTargetAtAim();
+        if (!targetRect) throw new Error('Roulette target was not under the test reticle.');
+        const muzzle = mission.getWeaponMuzzle();
+        const target = {
+          x: targetRect.x + targetRect.width / 2,
+          y: targetRect.y + targetRect.height / 2,
+        };
+        const midpoint = { x: (muzzle.x + target.x) / 2, y: (muzzle.y + target.y) / 2 };
         mission.coverStates.push({
           id: 'e2e-roulette-blocker',
-          x: 630, y: 625, width: 20, height: 30,
+          x: midpoint.x - 8, y: midpoint.y - 8, width: 16, height: 16,
           hp: 220, maxHp: 220, stage: 'intact',
         });
         const before = {
