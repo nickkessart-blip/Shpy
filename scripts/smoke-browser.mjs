@@ -209,6 +209,7 @@ try {
         if (!mission || mission.phase !== 'active') throw new Error('Mission unavailable for roulette regression.');
         mission.shotCooldown = 0;
         mission.reloading = 0;
+        mission.tutorialStep = null;
         mission.aim = { x: 640, y: 505 };
         mission.updateWeaponRig();
         mission.casinoRouletteActivated = false;
