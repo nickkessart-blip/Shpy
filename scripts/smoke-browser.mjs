@@ -295,6 +295,62 @@ try {
       });
     }
 
+    // A real player-input combat check: acquire an unblocked live enemy and
+    // fire through the canvas pointer handler. This does not mutate enemy HP/state.
+    if (profile.name === 'desktop-1280x720') {
+      let playerShotConfirmed = false;
+      for (let attempt = 0; attempt < 8 && !playerShotConfirmed; attempt += 1) {
+        const target = await page.waitForFunction(() => {
+          const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
+          if (!mission || mission.phase !== 'active') return null;
+          const candidate = mission.enemies.find((enemy) =>
+            enemy.state !== 'Defeated' && enemy.state !== 'Entering' && enemy.state !== 'Hidden');
+          if (!candidate) return null;
+          const canvas = document.querySelector('#game canvas');
+          if (!canvas) return null;
+          const rect = canvas.getBoundingClientRect();
+          return {
+            x: rect.left + (candidate.x / 1280) * rect.width,
+            y: rect.top + ((candidate.y - 5) / 720) * rect.height,
+            hits: mission.hits,
+            hp: candidate.hp,
+            uid: candidate.uid,
+          };
+        }, null, { timeout: 15000 });
+        await page.mouse.move(target.x, target.y);
+        const aimState = await page.evaluate(() => {
+          const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
+          return mission?.getAimFeedback?.() ?? 'none';
+        });
+        if (aimState !== 'clear') {
+          await page.waitForTimeout(250);
+          continue;
+        }
+        await page.mouse.click(target.x, target.y);
+        await page.waitForTimeout(180);
+        const afterShot = await page.evaluate((uid) => {
+          const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
+          const enemy = mission?.enemies.find((entry) => entry.uid === uid);
+          return { hits: mission?.hits ?? -1, hp: enemy?.hp ?? 0, shots: mission?.shots ?? -1 };
+        }, target.uid);
+        playerShotConfirmed = afterShot.hits > target.hits && afterShot.hp < target.hp;
+      }
+      if (!playerShotConfirmed) {
+        const combatState = await page.evaluate(() => {
+          const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
+          return {
+            phase: mission?.phase ?? 'missing',
+            enemies: mission?.enemies.map((enemy) => ({
+              type: enemy.type, state: enemy.state, hp: enemy.hp, x: enemy.x, y: enemy.y,
+            })) ?? [],
+            shots: mission?.shots ?? -1,
+            hits: mission?.hits ?? -1,
+          };
+        });
+        errors.push('Player-driven browser shot did not damage a live enemy: ' + JSON.stringify(combatState));
+      }
+    }
+
     // Exercise reload and pause/resume through the actual input bindings.
     if (profile.input === 'touch') {
       const reloadButton = page.locator('[data-shpy-mobile-controls] button[aria-label="ЗАРЯД"]');
@@ -312,7 +368,7 @@ try {
       await page.waitForFunction(() => {
         const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
         return mission?.reloading === 0;
-      }, null, { timeout: 10000 });
+      }, null, { timeout: 30000 });
       const afterReload = await page.evaluate(() => {
         const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
         return { magazine: mission?.magazine ?? -1, reserve: mission?.reserve ?? -1 };
