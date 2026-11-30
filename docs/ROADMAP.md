@@ -49,6 +49,15 @@ Older roadmap sections and numeric SHPY prototype phase labels are historical im
 - [ ] Add an explicit mission extraction phase and define transactional/partial-failure rewards; avoid rewarding repeatable early-wave/death farming more than successful operation progress.
 - [ ] Complete physical Android QA. Browser/CI results use emulation, not a real device.
 
+## P1 ammunition integrity follow-up — 2026-11-30
+
+- [x] Reject blocked roulette special shots before spending ammo, recording a shot, advancing tutorial state or playing firing feedback. Pure shot-preflight tests cover blocked/clear/empty/ordinary paths.
+- [x] Clamp between-sector reserve grants to each weapon's own capacity; report actual grants in the transition toast. Unit tests cover normal, partial, full and invalid states.
+- [x] CI push run `46502706116` and PR run `46502718405` passed, including typecheck, unit tests, lint, build and the three-profile mission browser smoke.
+- [ ] Add a browser interaction test for a blocked roulette target and verify ammo/shot count do not change.
+- [ ] Test reserve grants across a real multi-sector run with two or three equipped weapons.
+- [ ] Complete physical Android QA and proceed with the extraction/reward-flow slice.
+
 ## Production order
 
 ### P0 — Rebuild and validate combat foundation

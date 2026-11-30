@@ -40,6 +40,19 @@ Do not start a new project. Do not silently change canon. Do not generate or edi
 - Still unverified: mission reload/pause/resume and full mission completion, extraction, transaction/reward semantics, aim accuracy/reticle movement under camera bounds, physical Android multi-touch/orientation/safe-area/audio/haptics and device performance. Browser E2E uses headless Chromium emulation, not a physical phone.
 - Next: implement an explicit extraction/end-of-operation phase and define transactional reward semantics. Then extend mission E2E to reload, pause/resume and full completion. Do not add optional content until complete-operation gates pass.
 
+## Current P1 combat/ammo repair — 2026-11-30
+
+- Dependent code PR: https://github.com/nickkessart-blip/Shpy/pull/49
+- Branch: `fix/p1-combat-ammo-consistency-2026-11-30`.
+- Latest code commit: `687e4a917cf18555cf4c8e321e0f5a54bf3dfb85`.
+- Special-target shot checks now run before magazine decrement, shot statistics, tutorial advancement, cooldown, recoil, muzzle flash, sound or haptic feedback. A roulette target blocked by cover is rejected without spending a round.
+- Extracted the preflight decision to `src/game/systems/combat/shotPreflight.ts`; tests cover empty magazine, blocked special target, clear special target and ordinary shots.
+- Added `applyReserveAmmoSupply`: reserve grants clamp to the selected weapon's own `reserveAmmo` capacity. Tests cover full/partial/zero grants, per-weapon caps and invalid inputs.
+- Intermission toast now reports actual grant per selected weapon (pistol/SMG/shotgun/rifle), or that reserve is full, instead of always claiming `+48`.
+- GitHub Actions push run `46502706116` and PR run `46502718405` passed: asset checks, import-boundary check, typecheck, unit tests, ESLint, production build and three-profile mission browser smoke.
+- No weapon damage numbers, save schema, reward policy or narrative canon changed.
+- Still unverified: blocked roulette interaction end-to-end in browser, ammo grant during a full multi-sector mission, physical Android QA and full extraction/results flow.
+
 ## Latest completed visual slice — enemy archetype silhouette pass (2026-11-26)
 
 - Feature branch: `art/enemy-archetype-silhouettes-2026-11-26`.

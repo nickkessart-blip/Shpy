@@ -1,5 +1,13 @@
 # SHPY — Release notes
 
+## 2026-11-30 — P1 combat ammunition consistency
+- Added a pure shot-preflight gate. Special-target line-of-sight checks now happen before ammunition, shot counters, tutorial progress, cooldown, recoil, muzzle flash, audio or haptic feedback are consumed.
+- A roulette target obstructed by cover now rejects the shot without spending a round.
+- Added deterministic tests for empty magazines, blocked special targets, clear special targets and ordinary shots.
+- Intermission reserve ammunition is capped by the capacity of each selected weapon. The transition toast reports the actual rounds granted for each equipped weapon instead of a misleading shared `+48`.
+- Added tests for full grants, partial grants, full reserves, per-weapon capacities and invalid values.
+- CI push run `46502706116` and PR run `46502718405` passed, including browser E2E smoke.
+
 ## 2026-11-30 — P0 runtime, desktop input and mission browser E2E
 - Moved logical game dimensions to `src/app/GameDimensions.ts` and touch-capability detection to `src/app/DeviceCapabilities.ts`, breaking the ESM cycle between Phaser scene registration and scene modules.
 - Added a CI boundary check preventing scenes from importing `GameConfig.ts`.
