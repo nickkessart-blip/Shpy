@@ -235,3 +235,4 @@
 - Enabled the existing parallax renderer for all three layers; retained the original carriage background as fallback.
 - No combat rules, enemy hitboxes, damage or mobile input behaviour changed.
 - PR #33 merged as `88ad60e23c1cccb8b7106011afa7e038550d4362`; PR CI, main CI and GitHub Pages deployment passed.
+\n## 2026-11-30 — Full-route browser E2E\n- Replaced the final-wave-only fixture with a deterministic browser route driver covering all 11 authored Casino waves, the real inter-sector transition, extraction and Results.\n- Production wave scheduling, transition animation, extraction and result routing remain under test; enemy defeats are controlled test input. This does not claim full weapon-combat simulation or physical Android validation.\n- Desktop, hybrid touch+mouse and Android-like touch profiles continue to verify first-shot input before the desktop route-flow scenario.\n- CI validation for the latest head is pending.\n
