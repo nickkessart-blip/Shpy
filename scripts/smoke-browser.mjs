@@ -247,7 +247,7 @@ try {
             runningScenes: game ? game.scene.getScenes(true).map((scene) => scene.sys.settings.key) : [],
           };
         });
-        throw new Error(String(error) + '\\nExtraction diagnostics: ' + JSON.stringify(diagnostic));
+        throw new Error(String(error) + '\\nExtraction diagnostics: ' + JSON.stringify(diagnostic), { cause: error });
       }
       extraction = await page.evaluate(() => {
         const game = window.__SHPY_GAME__;
