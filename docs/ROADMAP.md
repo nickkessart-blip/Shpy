@@ -1,3 +1,14 @@
+## 2026-12-01 — Player-driven enemy defeat regression
+
+- [x] Extend desktop browser combat coverage from a single hit to a confirmed enemy kill using real mouse aim/fire input.
+- [x] Assert shot and hit counters increase, enemy HP decreases, kill counter increases and the same enemy reaches `Defeated`; no test-side HP/state mutation.
+- [x] Preserve the separate deterministic 11-wave route test for production route orchestration, sector transition, extraction and Results.
+- [x] CI passed on head `db870b372691a53bf10a96976294fb10e7b2cf4d`, run [46528956958](https://github.com/nickkessart-blip/Shpy/actions/runs/46528956958): atlas checks, import-boundary, typecheck, 168 unit tests, ESLint, production build and desktop/mobile browser smoke.
+- [x] Review the 915×412 Android-like mission screenshot from artifact `shpy-browser-smoke`; controls reach the side gutters while the centered 16:9 game canvas remains unchanged.
+- [ ] Add player-driven repeated shots and wave clear, then verify real intermission and wave progression without fixture-driven enemy defeats.
+- [ ] Review the tutorial overlay/HUD visual balance and physical Android safe-area, multi-touch, orientation, audio, haptics and performance behavior.
+- [ ] Decompose `MissionScene.ts` in small, test-backed slices only.
+
 
 
 ## 2026-11-30 — Reload and pause/resume browser coverage
