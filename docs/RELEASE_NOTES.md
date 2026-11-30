@@ -1,5 +1,12 @@
 
 
+## 2026-11-30 — Reload and pause/resume input regression tests
+- Extended browser smoke to reload using the desktop R key and the Android-like touch reload button; both paths verify ammo moves from reserve into the magazine.
+- Added pause/resume checks using Escape on desktop and the mobile pause button on touch.
+- Expanded smoke passed CI run [46522445836](https://github.com/nickkessart-blip/Shpy/actions/runs/46522445836). The preceding run [46521925011](https://github.com/nickkessart-blip/Shpy/actions/runs/46521925011) had a one-off reload completion timeout; the diagnostic rerun passed without production-code changes.
+- This is browser automation, not physical Android QA or a full player-driven combat simulation.
+
+
 ## 2026-11-30 — Wide-mobile touch controls
 - Extended the DOM touch-control layer to the full landscape viewport host, including side gutters outside the centered 16:9 game canvas.
 - Kept Phaser canvas scaling, logical world coordinates, camera and combat hitboxes unchanged; the change only repositions the physical touch-control layer.
