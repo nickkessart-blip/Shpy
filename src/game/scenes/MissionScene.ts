@@ -2,9 +2,17 @@ import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../app/GameDimensions';
 import { hasTouchInput } from '../../app/DeviceCapabilities';
 import { isMousePointerEvent } from '../systems/input/pointerInput';
+import { applyReserveAmmoSupply } from '../systems/weapons/ammoSupply';
 import { saveService } from '../../persistence/SaveService';
 import { BALANCE } from '../data/balance';
 import { getWeapon, getWeaponStats, LOADOUT_UNLOCKS, type WeaponId } from '../data/arsenal';
+
+const WEAPON_AMMO_LABEL: Record<WeaponId, string> = {
+  pistol: 'ПИСТОЛЕТ',
+  smg: 'ПП',
+  shotgun: 'ДРОБОВИК',
+  rifle: 'ВИНТОВКА',
+};
 import { ENEMIES, type EnemyType } from '../data/enemies';
 import { CASINO_MISSION, getMissionDefinition, type CoverDefinition, type MissionSceneDefinition } from '../data/missions';
 import { applyCoverDamage, createCoverDurability, type CoverDurabilityState } from '../systems/combat/coverDurability';
@@ -130,6 +138,7 @@ export class MissionScene extends Phaser.Scene {
   private reloadHint!: Phaser.GameObjects.Text;
   private backgroundArt?: Phaser.GameObjects.Image;
   private transitionOverlay?: Phaser.GameObjects.Container;
+  private transitionAmmoSummary = 'БОЕЗАПАС ПОЛОН';
   private transitionWalkTweens: Phaser.Tweens.Tween[] = [];
   private aim: Point = { x: GAME_WIDTH / 2, y: GAME_HEIGHT / 2 };
   private enemies: RuntimeEnemy[] = [];
@@ -264,6 +273,7 @@ export class MissionScene extends Phaser.Scene {
     this.casinoJackpotManualState = null;
     this.backgroundArt = undefined;
     this.transitionOverlay = undefined;
+    this.transitionAmmoSummary = 'БОЕЗАПАС ПОЛОН';
     this.transitionWalkTweens = [];
     this.isMobileControls = hasTouchInput();
     this.mobileFireHeld = false;
@@ -863,11 +873,18 @@ export class MissionScene extends Phaser.Scene {
     this.reloading = 0;
     this.hp = Math.min(this.maxHp, this.hp + BALANCE.supplies.intermissionHealing);
     const upgrades = saveService.load().upgrades;
+    const ammoSupplySummary: string[] = [];
     for (const weaponId of this.selectedWeapons) {
       const ammo = this.weaponAmmo.get(weaponId);
-      const supply = getWeaponStats(weaponId, upgrades).intermissionAmmo;
-      if (ammo) ammo.reserve += supply;
+      if (!ammo) continue;
+      const stats = getWeaponStats(weaponId, upgrades);
+      const refill = applyReserveAmmoSupply(ammo.reserve, stats.reserveAmmo, stats.intermissionAmmo);
+      ammo.reserve = refill.reserve;
+      if (refill.granted > 0) ammoSupplySummary.push(WEAPON_AMMO_LABEL[weaponId] + ' +' + refill.granted);
     }
+    this.transitionAmmoSummary = ammoSupplySummary.length > 0
+      ? ammoSupplySummary.join(' / ')
+      : 'БОЕЗАПАС ПОЛОН';
     const currentAmmo = this.weaponAmmo.get(this.currentWeaponId);
     if (currentAmmo) { this.magazine = currentAmmo.magazine; this.reserve = currentAmmo.reserve; }
 
@@ -986,8 +1003,8 @@ export class MissionScene extends Phaser.Scene {
           onComplete: () => {
             curtain.destroy();
             this.phase = 'active';
-            this.showToast('СНАБЖЕНИЕ: +' + BALANCE.supplies.intermissionHealing + ' HP • +'
-              + BALANCE.supplies.intermissionAmmo + ' ПАТРОНОВ • ' + this.sceneDef.subtitle, 2100);
+            this.showToast('СНАБЖЕНИЕ: +' + BALANCE.supplies.intermissionHealing + ' HP • '
+              + this.transitionAmmoSummary + ' • ' + this.sceneDef.subtitle, 2100);
           },
         });
       },
@@ -1218,6 +1235,20 @@ export class MissionScene extends Phaser.Scene {
     const weaponStats = getWeaponStats(this.currentWeaponId, save.upgrades);
     if (this.magazine <= 0) { this.showToast('ПУСТО • НАЖМИТЕ R ДЛЯ ПЕРЕЗАРЯДКИ', 900); return; }
 
+    // Check special-target line of sight before any shot-side effects or ammo consumption.
+    const rouletteTarget = this.getCasinoRouletteTargetAtAim();
+    const muzzleFxPoint = this.getWeaponMuzzle();
+    if (rouletteTarget) {
+      const targetWorld = this.cameras.main.getWorldPoint(
+        rouletteTarget.x + rouletteTarget.width / 2,
+        rouletteTarget.y + rouletteTarget.height / 2,
+      );
+      if (isShotBlocked(muzzleFxPoint, targetWorld, this.getActiveCovers())) {
+        this.showToast('РУЛЕТКА ЗА СТОЛОМ • СМЕНИТЕ УГОЛ', 850);
+        return;
+      }
+    }
+
     this.magazine -= 1;
     this.storeCurrentAmmo();
     this.shots += 1;
@@ -1226,7 +1257,6 @@ export class MissionScene extends Phaser.Scene {
     this.shotFlash = this.currentWeaponId === 'shotgun' ? 220 : 165;
     this.weaponRecoil = weapon.recoil * 2.8;
     this.weaponRecoilAngle = Math.min(0.075, 0.038 + weapon.recoil * 0.00045);
-    const muzzleFxPoint = this.getWeaponMuzzle();
     if (AssetCatalog.hasTexture(this, 'effect-muzzle-flare')) {
       const flash = this.add.image(muzzleFxPoint.x, muzzleFxPoint.y, 'effect-muzzle-flare')
         .setDepth(24).setBlendMode(Phaser.BlendModes.ADD).setScale(this.currentWeaponId === 'shotgun' ? 0.48 : 0.34);
@@ -1240,16 +1270,7 @@ export class MissionScene extends Phaser.Scene {
         this.currentWeaponId === 'shotgun' ? 0.0032 : weapon.recoil * 0.00006);
     }
 
-    const rouletteTarget = this.getCasinoRouletteTargetAtAim();
     if (rouletteTarget) {
-      const targetWorld = this.cameras.main.getWorldPoint(
-        rouletteTarget.x + rouletteTarget.width / 2,
-        rouletteTarget.y + rouletteTarget.height / 2,
-      );
-      if (isShotBlocked(muzzleFxPoint, targetWorld, this.getActiveCovers())) {
-        this.showToast('РУЛЕТКА ЗА СТОЛОМ • СМЕНИТЕ УГОЛ', 850);
-        return;
-      }
       this.activateCasinoRoulette();
       return;
     }
