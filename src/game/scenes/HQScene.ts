@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME_HEIGHT, GAME_WIDTH } from '../../app/GameConfig';
+import { GAME_HEIGHT, GAME_WIDTH } from '../../app/GameDimensions';
 import { saveService } from '../../persistence/SaveService';
 import { getAccountLevel, getAccountRank } from '../data/progression';
 

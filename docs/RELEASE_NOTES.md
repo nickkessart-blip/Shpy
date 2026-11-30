@@ -1,5 +1,19 @@
 # SHPY — Release notes
 
+## 2026-11-30 — P0 runtime, desktop input and mission browser E2E
+- Moved logical game dimensions to `src/app/GameDimensions.ts` and touch-capability detection to `src/app/DeviceCapabilities.ts`, breaking the ESM cycle between Phaser scene registration and scene modules.
+- Added a CI boundary check preventing scenes from importing `GameConfig.ts`.
+- Removed viewport-size-based mobile-mode detection. Desktop mouse input remains available on touch-capable/hybrid devices; non-primary clicks and interactive Phaser UI hits do not fire; mission canvas cursor/context-menu state is cleaned up on shutdown.
+- Added pure tests for mouse/touch event classification.
+- Added Vite + Playwright/Chromium E2E smoke that starts the actual app, navigates Start → HQ → Operations → Mission and verifies one shot:
+  - Desktop 1280×720 fires with mouse.
+  - Hybrid touch-capable 1280×720 shows mobile controls and still fires with mouse.
+  - Android-like touch 915×412 navigates by touch and fires using the on-screen button.
+- All three profiles reach active Mission with exactly one shot and no JavaScript, console or same-origin resource/network errors. Push run `46501430902` and PR run `46501444346` passed (typecheck, Vitest, ESLint, production build and browser E2E).
+- Six screenshots (start and mission per profile) are stored in Actions artifact `shpy-browser-smoke` (ID `15418091971`).
+- Visual review confirms 915×412 currently displays a 732×412 16:9 canvas with about 91px unused on either side. Responsive wide-screen layout is a separate task; camera, HUD and aim mapping must be tested together.
+- The smoke validates scene navigation and one shot. Reload, pause/resume, full mission result/extraction, physical Android multi-touch/orientation/audio/haptics and device performance remain unverified.
+
 ## 2026-11-25 — Combat visual recovery (first release)
 - Rebuilt the Casino main room and bar as detailed four-layer vector environments.
 - First-person combat uses the individual 720×1240 rasterized SVG weapon illustrations instead of enlarging the low-resolution weapon atlas.

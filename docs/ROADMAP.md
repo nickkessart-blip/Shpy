@@ -39,6 +39,16 @@ Older roadmap sections and numeric SHPY prototype phase labels are historical im
 - [x] Local audio, HUD feedback, muzzle/impact effects and enemy state atlas.
 - [ ] Do not treat the above as proof that the current visual design, balance, cover visuals, rail movement, enemy spacing, UX or mobile experience meet the new specification.
 
+## P0 audit follow-up — 2026-11-30
+
+- [x] Break the Phaser scene-registration ESM cycle: shared dimensions and touch capability detection are independent leaf modules; scene modules no longer import `GameConfig.ts`. CI enforces this boundary.
+- [x] Remove the viewport-size input heuristic; preserve native mouse input on touch-capable/hybrid devices; ignore non-primary mouse buttons and Phaser interactive UI hit targets.
+- [x] Add headless Vite + Chromium end-to-end smoke in CI: desktop 1280×720 completes Start → HQ → Operations → Mission and fires once with mouse; hybrid touch-capable desktop keeps mouse fire while the mobile DOM controls are present; Android-like 915×412 navigates by touch and fires through the DOM button. All three profiles reach active Mission with exactly one shot and no page/console/resource errors (push run `46501430902`, PR run `46501444346`).
+- [ ] Fix wide mobile letterboxing: 915×412 currently renders the 16:9 game canvas at 732×412, leaving about 91px unused on each side. Any change must preserve HUD, aim, camera and hitbox coordinates.
+- [ ] Extend browser E2E to reload, pause/resume and full operation completion. The current smoke stops after the first shot.
+- [ ] Add an explicit mission extraction phase and define transactional/partial-failure rewards; avoid rewarding repeatable early-wave/death farming more than successful operation progress.
+- [ ] Complete physical Android QA. Browser/CI results use emulation, not a real device.
+
 ## Production order
 
 ### P0 — Rebuild and validate combat foundation

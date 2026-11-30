@@ -1,5 +1,5 @@
 # SHPY — AI handoff
-Updated: 2026-11-26 | Active task: East Express layered art integration
+Updated: 2026-11-30 | Active task: P0 runtime graph and desktop input repair (PR #48)
 
 ## Mandatory reading order
 
@@ -15,6 +15,30 @@ Before any code or content task:
 9. Asset catalog/research and asset-pipeline skill before asset work.
 
 Do not start a new project. Do not silently change canon. Do not generate or edit images without the user's explicit request in the current turn.
+
+## Current audit and P0 repair status — 2026-11-30
+
+- Current `main` baseline audited: `719b8c88419b5373ad7bc91321fe1c7ee1509fe5`.
+- Full external evidence package: `SHPY_AUDIT_2026-11-26/` and merged findings: `SHPY_AUDIT_2026-11-30/FINAL_AUDIT.md`, `FINAL_WORK_PLAN.md` in the audit PR #47.
+- Active code branch: `fix/p0-runtime-import-cycle-2026-11-30`.
+- Code PR: https://github.com/nickkessart-blip/Shpy/pull/48
+- Runtime import graph commit: `dce04f1c11fe196660ce3dcb515271d6d7f1aa17`.
+- Desktop input repair commit: `84120e6a759733cfcee3395cad02ab7bcd58c346`.
+- Root cause: `GameConfig.ts` registers Phaser scenes while scene modules imported logical dimensions/touch detection back from `GameConfig.ts`. `MissionScene.ts` reads `GAME_WIDTH` at module evaluation time, exposing an ESM temporal-dead-zone risk.
+- Fix: dimensions now live in `src/app/GameDimensions.ts`; touch capability detection lives in `src/app/DeviceCapabilities.ts`; every scene imports these leaf modules directly. `GameConfig.ts` re-exports them for compatibility.
+- Added `scripts/verify-scene-import-boundary.mjs`, wired into CI and Pages verification, to prevent scenes importing the scene-registration module.
+- Latest code commit: `7694dcde6f2d352177895fb204ed8711b69f0148`.
+- GitHub Actions push run `46501430902` and PR run `46501444346` both passed: asset checks, scene import-boundary check, typecheck, unit tests, ESLint, production build and browser E2E smoke.
+- CI installs pinned Playwright 1.65.1 and Chromium ephemerally (no runtime dependency or lockfile change), starts Vite, and drives the real Phaser scenes through the DOM/canvas.
+- Browser smoke profiles:
+  - Desktop 1280×720: Start → HQ → Operations → Mission; one mouse click produces exactly one shot.
+  - Hybrid 1280×720 with touch capability: mobile DOM controls are present while mouse input remains live; one mouse click produces exactly one shot.
+  - Android-like landscape 915×412 with touch: scene navigation uses touch; tapping the DOM fire button produces exactly one shot.
+- All three reached active `Mission` with `shots=1`; page errors, console errors and same-origin resource/network failures were zero. Full logs and six start/mission screenshots are in Actions artifact `shpy-browser-smoke` (artifact ID `15418091971`).
+- Screenshot review confirms the 915×412 viewport still renders a 732×412 16:9 canvas with roughly 91px unused on each side. Do not change Scale.FIT casually; camera, HUD, DOM controls and aim coordinates need a coordinated responsive-layout change.
+- Desktop input changes remove the viewport-size device heuristic, route native mouse events independently from touch, ignore non-primary mouse buttons and interactive UI hit targets, suppress canvas context menus during missions, and restore canvas cursor/listeners on shutdown.
+- Still unverified: mission reload/pause/resume and full mission completion, extraction, transaction/reward semantics, aim accuracy/reticle movement under camera bounds, physical Android multi-touch/orientation/safe-area/audio/haptics and device performance. Browser E2E uses headless Chromium emulation, not a physical phone.
+- Next: implement an explicit extraction/end-of-operation phase and define transactional reward semantics. Then extend mission E2E to reload, pause/resume and full completion. Do not add optional content until complete-operation gates pass.
 
 ## Latest completed visual slice — enemy archetype silhouette pass (2026-11-26)
 

@@ -1,0 +1,222 @@
+import { mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+
+const port = 4173;
+const origin = 'http://127.0.0.1:' + port;
+const viteEntry = fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url));
+const outputDir = join(process.env.RUNNER_TEMP || tmpdir(), 'shpy-browser-smoke');
+await mkdir(outputDir, { recursive: true });
+
+const server = spawn(process.execPath, [
+  viteEntry,
+  '--host', '127.0.0.1',
+  '--port', String(port),
+  '--strictPort',
+], { stdio: ['ignore', 'pipe', 'pipe'] });
+
+let serverOutput = '';
+server.stdout.on('data', (chunk) => { serverOutput += chunk.toString(); });
+server.stderr.on('data', (chunk) => { serverOutput += chunk.toString(); });
+
+let browser;
+const results = [];
+
+async function waitForServer() {
+  for (let attempt = 0; attempt < 80; attempt += 1) {
+    if (server.exitCode !== null || server.signalCode !== null) {
+      throw new Error('Vite exited before becoming ready.\n' + serverOutput);
+    }
+    try {
+      const response = await fetch(origin);
+      if (response.ok) return;
+    } catch {
+      // The server is still starting.
+    }
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  throw new Error('Vite did not become ready.\n' + serverOutput);
+}
+
+try {
+  await waitForServer();
+  browser = await chromium.launch({ headless: true });
+
+  const profiles = [
+    {
+      name: 'desktop-1280x720',
+      context: { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 },
+      expectedDevice: 'desktop',
+      input: 'mouse',
+      expectMobileOverlay: false,
+    },
+    {
+      name: 'hybrid-touch-mouse-1280x720',
+      context: { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1, hasTouch: true },
+      expectedDevice: 'mobile',
+      input: 'mouse',
+      expectMobileOverlay: true,
+    },
+    {
+      name: 'android-landscape-915x412',
+      context: {
+        viewport: { width: 915, height: 412 },
+        deviceScaleFactor: 1,
+        isMobile: true,
+        hasTouch: true,
+      },
+      expectedDevice: 'mobile',
+      input: 'touch',
+      expectMobileOverlay: true,
+    },
+  ];
+
+  for (const profile of profiles) {
+    const context = await browser.newContext(profile.context);
+    const page = await context.newPage();
+    const errors = [];
+
+    page.on('pageerror', (error) => errors.push('pageerror: ' + error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push('console: ' + message.text());
+    });
+    page.on('response', (response) => {
+      const url = new URL(response.url());
+      if (url.origin === origin && response.status() >= 400 && url.pathname !== '/favicon.ico') {
+        errors.push('HTTP ' + response.status() + ': ' + response.url());
+      }
+    });
+    page.on('requestfailed', (request) => {
+      if (new URL(request.url()).origin === origin) {
+        errors.push('request failed: ' + request.url() + ' (' + (request.failure()?.errorText || 'unknown') + ')');
+      }
+    });
+
+    const waitForScene = async (sceneKey) => {
+      await page.waitForFunction((key) => {
+        const game = window.__SHPY_GAME__;
+        return Boolean(game && game.scene && game.scene.getScenes(true)
+          .some((scene) => scene.sys.settings.key === key));
+      }, sceneKey, { timeout: 20000 });
+    };
+    const tapGamePoint = async (worldX, worldY) => {
+      const box = await page.locator('#game canvas').boundingBox();
+      if (!box) throw new Error('Phaser canvas has no browser bounding box.');
+      const screenX = box.x + worldX / 1280 * box.width;
+      const screenY = box.y + worldY / 720 * box.height;
+      if (profile.input === 'touch') await page.touchscreen.tap(screenX, screenY);
+      else await page.mouse.click(screenX, screenY);
+    };
+    await page.goto(origin, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#game canvas', { timeout: 30000 });
+    await waitForScene('Start');
+
+    const startState = await page.evaluate(() => {
+      const canvas = document.querySelector('#game canvas');
+      const status = document.getElementById('boot-status');
+      return {
+        canvasWidth: canvas?.width ?? 0,
+        canvasHeight: canvas?.height ?? 0,
+        canvasClientWidth: canvas?.clientWidth ?? 0,
+        canvasClientHeight: canvas?.clientHeight ?? 0,
+        device: document.documentElement.dataset.device ?? 'unknown',
+        bootStatus: status?.textContent?.trim() ?? '',
+        bootStatusHidden: status?.hidden ?? false,
+      };
+    });
+
+    if (startState.canvasWidth <= 0 || startState.canvasHeight <= 0) {
+      errors.push('Phaser canvas has zero backing-store dimensions.');
+    }
+    if (startState.device !== profile.expectedDevice) {
+      errors.push('Expected device profile ' + profile.expectedDevice + ', received ' + startState.device + '.');
+    }
+    if (/ОШИБКА|НЕ ЗАГРУЗИЛОСЬ/i.test(startState.bootStatus)) {
+      errors.push('Boot reported a startup/asset failure: ' + startState.bootStatus);
+    }
+    await page.screenshot({ path: join(outputDir, profile.name + '-start.png'), fullPage: true });
+
+    // Start -> HQ -> Operations -> Mission. Each click uses the canvas' rendered
+    // rectangle, so the same logical coordinates work under Scale.FIT.
+    await tapGamePoint(640, 514); // NEW GAME
+    await waitForScene('HQ');
+    await tapGamePoint(196, 329); // Operations map hotspot
+    await waitForScene('Operations');
+    await tapGamePoint(272, 606); // Start Casino operation
+    await waitForScene('Mission');
+
+    const missionStart = await page.evaluate(() => {
+      const game = window.__SHPY_GAME__;
+      const mission = game?.scene.getScene('Mission');
+      return {
+        shots: typeof mission?.shots === 'number' ? mission.shots : -1,
+        phase: typeof mission?.phase === 'string' ? mission.phase : 'unknown',
+        runningScenes: game ? game.scene.getScenes(true).map((scene) => scene.sys.settings.key) : [],
+        mobileOverlay: Boolean(document.querySelector('[data-shpy-mobile-controls]')),
+        fireButton: Boolean(document.querySelector('[data-shpy-mobile-controls] button[aria-label="ОГОНЬ"]')),
+      };
+    });
+
+    if (!missionStart.runningScenes.includes('Mission')) {
+      errors.push('Mission scene did not become active: ' + missionStart.runningScenes.join(', '));
+    }
+    if (missionStart.phase !== 'active') {
+      errors.push('Mission did not enter active combat phase: ' + missionStart.phase);
+    }
+    if (missionStart.mobileOverlay !== profile.expectMobileOverlay) {
+      errors.push('Unexpected mobile control overlay state: ' + missionStart.mobileOverlay);
+    }
+
+    if (profile.input === 'touch') {
+      const fireButton = page.locator('[data-shpy-mobile-controls] button[aria-label="ОГОНЬ"]');
+      await fireButton.waitFor({ state: 'visible', timeout: 10000 });
+      const fireBox = await fireButton.boundingBox();
+      if (!fireBox) throw new Error('Mobile fire button has no browser bounding box.');
+      await page.touchscreen.tap(fireBox.x + fireBox.width / 2, fireBox.y + fireBox.height / 2);
+    } else {
+      await tapGamePoint(780, 350); // World-space click, clear of HUD and mobile controls.
+    }
+
+    await page.waitForFunction(() => {
+      const mission = window.__SHPY_GAME__?.scene.getScene('Mission');
+      return typeof mission?.shots === 'number' && mission.shots >= 1;
+    }, null, { timeout: 8000 });
+
+    const missionEnd = await page.evaluate(() => {
+      const game = window.__SHPY_GAME__;
+      const mission = game?.scene.getScene('Mission');
+      return {
+        shots: typeof mission?.shots === 'number' ? mission.shots : -1,
+        phase: typeof mission?.phase === 'string' ? mission.phase : 'unknown',
+        runningScenes: game ? game.scene.getScenes(true).map((scene) => scene.sys.settings.key) : [],
+        mobileOverlay: Boolean(document.querySelector('[data-shpy-mobile-controls]')),
+      };
+    });
+    if (missionEnd.shots !== 1) {
+      errors.push('Expected one shot after one click/tap; observed ' + missionEnd.shots + '.');
+    }
+    if (!missionEnd.runningScenes.includes('Mission')) {
+      errors.push('Mission stopped running after the first shot.');
+    }
+
+    await page.screenshot({ path: join(outputDir, profile.name + '-mission.png'), fullPage: true });
+    await context.close();
+    results.push({ profile: profile.name, start: startState, missionStart, missionEnd, errors });
+
+    if (errors.length > 0) {
+      throw new Error(profile.name + ' failed:\n' + errors.join('\n'));
+    }
+  }
+
+  console.log(JSON.stringify({ result: 'PASS', profiles: results }, null, 2));
+} catch (error) {
+  console.error(error);
+  if (serverOutput) console.error(serverOutput);
+  process.exitCode = 1;
+} finally {
+  if (browser) await browser.close();
+  server.kill('SIGTERM');
+}

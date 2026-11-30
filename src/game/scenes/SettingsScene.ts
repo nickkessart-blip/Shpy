@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME_HEIGHT, GAME_WIDTH } from '../../app/GameConfig';
+import { GAME_HEIGHT, GAME_WIDTH } from '../../app/GameDimensions';
 import { settingsService, type GameSettings, type GraphicsQuality, type MobileControlMode } from '../../settings/SettingsService';
 import { FeedbackService, triggerHaptic } from '../systems/feedback/FeedbackService';
 

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { GAME_HEIGHT, GAME_WIDTH, hasTouchInput } from '../../app/GameConfig';
+import { GAME_HEIGHT, GAME_WIDTH } from '../../app/GameDimensions';
+import { hasTouchInput } from '../../app/DeviceCapabilities';
 import {
   getNextWeaponSlotUnlock, getWeaponSlotLimit, getWeaponStats, isWeaponUnlocked, LOADOUT_UNLOCKS, WEAPONS,
   type ActiveItemId, type TacticalItemId, type WeaponId,

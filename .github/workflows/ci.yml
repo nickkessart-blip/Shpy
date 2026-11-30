@@ -29,16 +29,37 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
 
+      - name: Install pinned browser smoke dependency
+        run: npm install --no-save --package-lock=false playwright@1.65.1
+
+      - name: Install Chromium for browser smoke
+        run: npx playwright install --with-deps chromium
+
       - name: Verify authored enemy atlas integrity
         run: npm run verify:enemy-atlas
 
       - name: Verify first-person weapon atlas integrity
         run: npm run verify:first-person-atlas
 
+      - name: Verify scene/config import boundary
+        run: npm run verify:scene-import-boundary
+
       - run: npm run typecheck
       - run: npm run test
       - run: npm run lint
       - run: npm run build
+
+      - name: Run desktop and mobile browser startup smoke
+        run: npm run smoke:browser
+
+      - name: Upload browser smoke screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shpy-browser-smoke
+          path: ${{ runner.temp }}/shpy-browser-smoke/
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Upload Web build for publication
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'

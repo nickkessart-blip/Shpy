@@ -10,18 +10,11 @@ import { ResultsScene } from '../game/scenes/ResultsScene';
 import { StartScene } from '../game/scenes/StartScene';
 import { SettingsScene } from '../game/scenes/SettingsScene';
 
-export const GAME_WIDTH = 1280;
-export const GAME_HEIGHT = 720;
+import { GAME_HEIGHT, GAME_WIDTH } from './GameDimensions';
+import { hasTouchInput } from './DeviceCapabilities';
 
-export function hasTouchInput(): boolean {
-  if (typeof window === 'undefined') return false;
-  const coarsePointer = typeof window.matchMedia === 'function'
-    && (window.matchMedia('(pointer: coarse)').matches
-      || window.matchMedia('(any-pointer: coarse)').matches);
-  return 'ontouchstart' in window
-    || (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0)
-    || coarsePointer;
-}
+export { GAME_HEIGHT, GAME_WIDTH } from './GameDimensions';
+export { hasTouchInput } from './DeviceCapabilities';
 
 const isTouchDevice = hasTouchInput();
 
