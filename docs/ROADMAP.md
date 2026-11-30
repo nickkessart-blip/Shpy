@@ -47,7 +47,7 @@ Older roadmap sections and numeric SHPY prototype phase labels are historical im
 - [ ] Fix wide mobile letterboxing: 915×412 currently renders the 16:9 game canvas at 732×412, leaving about 91px unused on each side. Any change must preserve HUD, aim, camera and hitbox coordinates.
 - [ ] Extend browser E2E to reload, pause/resume and full operation completion. The current smoke stops after the first shot.
 - [~] Add a final extraction phase after the last combat sector: a six-second authored corridor exit precedes Results; state logic has deterministic unit tests. This is a cinematic route exit, not an interactive holdout/escort mechanic. PR #49; full browser completion E2E still pending.
-- [ ] Define transactional/partial-failure reward semantics and anti-farm rules; current kill/wave rewards are persisted immediately and must not be changed without a tested policy.
+- [x] Audit current reward persistence: kill/wave rewards are committed immediately and survive failure; the mission bonus is success-only. See `REWARD_FLOW_AUDIT.md`.\n- [ ] Decide explicit abandon/failure policy and anti-farm rules before changing reward transactions; no abandon action currently exists.
 - [ ] Complete physical Android QA. Browser/CI results use emulation, not a real device.
 
 ## P1 ammunition integrity follow-up — 2026-11-30
