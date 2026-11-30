@@ -1,0 +1,15 @@
+{
+  "noisePixels": 7844,
+  "gunPixels": 32788,
+  "centroidCss": {
+    "x": 975.4358911796999,
+    "y": 992.6096742710748
+  },
+  "pcaAxisDeg": 6.59,
+  "aimDirDeg": -129.11,
+  "rigAtB": {
+    "x": 602.6,
+    "y": 772.2
+  },
+  "visualBarrelVsAimDeltaDeg": -44.29
+}

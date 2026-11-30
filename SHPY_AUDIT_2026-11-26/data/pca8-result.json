@@ -1,0 +1,20 @@
+{
+  "noisePixels": 7844,
+  "signalPixels": 30679,
+  "clusterBPixels": 15652,
+  "centroidB": {
+    "x": 839,
+    "y": 1023.5
+  },
+  "rigA": {
+    "x": 1035.9,
+    "y": 1145.9
+  },
+  "rigB": {
+    "x": 903.9,
+    "y": 1158.3
+  },
+  "pcaAxisDeg": 24.71,
+  "aimDirDeg": -129.11,
+  "visualBarrelVsAimDeltaDeg": -26.17
+}
